@@ -1303,9 +1303,28 @@ function itunesJSONP(path){
     document.head.appendChild(s);
   });
 }
+// 静态托管（GitHub Pages 等）没有 Node 服务时，改为调用已发布的公网接口（用分享码鉴权）
+const REMOTE_API = 'https://electronic-top10.app.workbuddy.host';
+const REMOTE_SHARE = 'OY3QFRRNXU';
+function isLocalHost(h){ return h === '127.0.0.1' || h === 'localhost' || h === '[::1]'; }
+function remoteApiBase(){
+  if(location.protocol !== 'http:' && location.protocol !== 'https:') return '';
+  const h = location.hostname;
+  if(/(^|\.)workbuddy\.host$/i.test(h) || isLocalHost(h)) return '';
+  return REMOTE_API;
+}
 function apiBases(){
+  const remote = remoteApiBase();
+  if(remote) return [remote];
   if(location.protocol === 'http:' || location.protocol === 'https:') return ['', 'http://127.0.0.1:3000'];
   return [(localStorage.getItem('top9_api_base') || 'http://127.0.0.1:3000').replace(/\/+$/, '')];
+}
+function apiPath(base, path){
+  if(!base) return path;
+  if(base === REMOTE_API){
+    return base + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(REMOTE_SHARE);
+  }
+  return base + path;
 }
 async function itunesGet(path){
   // 优先走免费服务端代理（缓存 + 歌手加权排序），不可用时回退 JSONP 直连曲库
@@ -1313,7 +1332,7 @@ async function itunesGet(path){
     try{
       const ctrl = new AbortController();
       const timer = setTimeout(()=>ctrl.abort(), 9000);
-      const res = await fetch(base + '/api' + path, { signal: ctrl.signal });
+      const res = await fetch(apiPath(base, '/api' + path), { signal: ctrl.signal });
       clearTimeout(timer);
       if(!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
@@ -1522,7 +1541,7 @@ async function importAppleNote(auto){
       try{
         const ctrl = new AbortController();
         const timer = setTimeout(()=>ctrl.abort(), 25000);
-        const res = await fetch(base + '/api/editorial?id=' + encodeURIComponent(id), { signal: ctrl.signal });
+        const res = await fetch(apiPath(base, '/api/editorial?id=' + encodeURIComponent(id)), { signal: ctrl.signal });
         clearTimeout(timer);
         if(!res.ok) throw new Error('HTTP ' + res.status);
         const j = await res.json();
@@ -1569,7 +1588,7 @@ async function refreshAppleDescs(){
     try{
       let id = a.appleId || '';
       if(!id){
-        const res = await fetch(apiBases()[0] + '/api/search?q=' + encodeURIComponent(a.title) + '&artist=' + encodeURIComponent(a.artist) + '&limit=10');
+        const res = await fetch(apiPath(apiBases()[0], '/api/search?q=' + encodeURIComponent(a.title) + '&artist=' + encodeURIComponent(a.artist) + '&limit=10'));
         if(!res.ok) continue;
         const s = await res.json();
         const list = s.results || [];
@@ -1578,7 +1597,7 @@ async function refreshAppleDescs(){
         if(!hit) continue;
         id = hit.collectionId;
       }
-      const r = await fetch(apiBases()[0] + '/api/editorial?id=' + encodeURIComponent(id));
+      const r = await fetch(apiPath(apiBases()[0], '/api/editorial?id=' + encodeURIComponent(id)));
       if(!r.ok) continue;
       const n = await r.json();
       if(n && n.excerpt && /[\u4e00-\u9fff]/.test(n.excerpt)){
@@ -1829,7 +1848,7 @@ function cPubStatus(msg, cls){
   el.className = 'pb-status' + (cls ? ' ' + cls : '');
 }
 function apiPost(path, body){
-  return fetch(apiBases()[0] + path, {
+  return fetch(apiPath(apiBases()[0], path), {
     method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
   }).then(async r=>{
     const d = await r.json().catch(()=>({}));
@@ -1887,7 +1906,7 @@ async function publishMyChart(){
 async function unlistMyChart(){
   if(!confirm('确定把你的榜单从「所有人的榜单」下架吗？本机数据不会删除。')) return;
   try{
-    await fetch(apiBases()[0] + '/api/community/publish?userId=' + encodeURIComponent(voterId()), {method:'DELETE'});
+    await fetch(apiPath(apiBases()[0], '/api/community/publish?userId=' + encodeURIComponent(voterId())), {method:'DELETE'});
     cPubStatus('已下架，本机榜单仍保留');
     document.getElementById('pubUnlistBtn').hidden = true;
     await loadCommunity(true);
@@ -1904,7 +1923,7 @@ async function loadCommunity(silent){
   const box = document.getElementById('cUsers');
   if(!silent) box.innerHTML = '<div class="c-empty" style="grid-column:1/-1">正在加载所有人的榜单…</div>';
   try{
-    const res = await fetch(apiBases()[0] + '/api/community', {cache:'no-store'});
+    const res = await fetch(apiPath(apiBases()[0], '/api/community'), {cache:'no-store'});
     if(!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
     cUsers = Array.isArray(d.users) ? d.users : [];
