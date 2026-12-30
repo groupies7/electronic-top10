@@ -8,6 +8,8 @@
  *   GET /api/search?q=xxx&artist=xxx      多策略检索，按歌手分组（组内 专辑/EP/单曲）
  *   GET /api/lookup?id=collectionId       读取专辑曲目列表
  *   GET /api/editorial?id=collectionId    读取 Apple Music 专辑页编辑点评文案（优先官方中文，不足时翻译为简体中文）
+ *   社区榜单：GET /api/community、POST/DELETE /api/community/publish、POST /api/community/rate、
+ *            POST /api/community/like（榜单/专辑点赞）、POST/DELETE /api/community/comment（留言与回复）
  */
 const http = require('http');
 const https = require('https');
@@ -555,6 +557,53 @@ function readBody(req) {
     req.on('error', reject);
   });
 }
+function genCommentId() {
+  return 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function cleanComment(c) {
+  const text = String((c && c.text) || '').replace(/\r/g, '').trim().slice(0, 300);
+  return {
+    id: String((c && c.id) || genCommentId()).slice(0, 40),
+    voterId: String((c && c.voterId) || '').slice(0, 60),
+    voterName: String((c && c.voterName) || '匿名听众').trim().slice(0, 24) || '匿名听众',
+    text,
+    ts: String((c && c.ts) || new Date().toISOString()).slice(0, 30),
+    replyTo: String((c && c.replyTo) || '').slice(0, 40)
+  };
+}
+function cleanCommentList(list) {
+  if (!Array.isArray(list)) return [];
+  return list.map(cleanComment).filter(c => c.text).slice(-300);
+}
+function cleanAlbumCommentMap(map) {
+  const out = {};
+  if (!map || typeof map !== 'object') return out;
+  for (const [aid, list] of Object.entries(map)) {
+    const cleaned = cleanCommentList(list);
+    if (cleaned.length) out[String(aid).slice(0, 60)] = cleaned;
+  }
+  return out;
+}
+function cleanLikeMap(map) {
+  const out = {};
+  if (!map || typeof map !== 'object') return out;
+  for (const [vid, rec] of Object.entries(map)) {
+    out[String(vid).slice(0, 60)] = {
+      name: String((rec && rec.name) || '匿名听众').slice(0, 24),
+      ts: String((rec && rec.ts) || '').slice(0, 30)
+    };
+  }
+  return out;
+}
+function cleanAlbumLikeMap(map) {
+  const out = {};
+  if (!map || typeof map !== 'object') return out;
+  for (const [aid, likes] of Object.entries(map)) {
+    const cleaned = cleanLikeMap(likes);
+    if (Object.keys(cleaned).length) out[String(aid).slice(0, 60)] = cleaned;
+  }
+  return out;
+}
 function communityStats(user) {
   const albumScores = (user.albums || []).map(a => {
     const votes = Object.assign({}, (user.ratings && user.ratings[a.id] && user.ratings[a.id].scores) || {});
@@ -583,6 +632,8 @@ function communityStats(user) {
     avgScore: rated.length ? Number((rated.reduce((s, x) => s + x.score, 0) / rated.length).toFixed(1)) : null,
     totalVoters: new Set((user.albums || []).flatMap(a => Object.keys((user.publicRatings && user.publicRatings[a.id]) || {}))
       .concat(Object.keys(user.ratings || {}).length ? [user.id] : [])).size,
+    likeCount: Object.keys(user.likes || {}).length,
+    commentCount: (user.comments || []).length,
     albumScores
   };
 }
@@ -594,6 +645,10 @@ function publicView(user) {
     albums: user.albums || [],
     ratings: user.ratings || {},
     publicRatings: user.publicRatings || {},
+    likes: user.likes || {},
+    comments: user.comments || [],
+    albumLikes: user.albumLikes || {},
+    albumComments: user.albumComments || {},
     stats: communityStats(user)
   };
 }
@@ -620,9 +675,21 @@ async function handleCommunity(req, res, pathname, parsed) {
       const s = cleanScores(r && r.scores);
       if (Object.keys(s).length) ratings[aid] = { scores: s, note: String((r && r.note) || '').slice(0, 500) };
     }
+    const albumLikes = {};
+    const albumComments = {};
+    for (const a of albums) {
+      if (prev.albumLikes && prev.albumLikes[a.id]) albumLikes[a.id] = cleanLikeMap(prev.albumLikes[a.id]);
+      if (prev.albumComments && prev.albumComments[a.id]) {
+        const list = cleanCommentList(prev.albumComments[a.id]);
+        if (list.length) albumComments[a.id] = list;
+      }
+    }
     db.users[uid] = {
       id: uid, username, updatedAt: new Date().toISOString(), albums, ratings,
-      publicRatings: prev.publicRatings || {}
+      publicRatings: prev.publicRatings || {},
+      likes: cleanLikeMap(prev.likes),
+      comments: cleanCommentList(prev.comments),
+      albumLikes, albumComments
     };
     writeCommunity(db);
     return sendJSON(res, 200, { ok: true, user: publicView(db.users[uid]) });
@@ -663,6 +730,102 @@ async function handleCommunity(req, res, pathname, parsed) {
       } else {
         delete owner.publicRatings[albumId][voterId];
       }
+    }
+    writeCommunity(db);
+    return sendJSON(res, 200, { ok: true, user: publicView(owner) });
+  }
+  // 点赞：albumId 为空时点为「整份榜单」点赞，带 albumId 时为该专辑点赞；同一身份再次点击即取消
+  if (pathname === '/api/community/like' && req.method === 'POST') {
+    const body = await readBody(req);
+    const ownerId = String(body.ownerId || '').trim().slice(0, 60);
+    const voterId = String(body.voterId || '').trim().slice(0, 60);
+    const voterName = String(body.voterName || '匿名听众').trim().slice(0, 24) || '匿名听众';
+    const albumId = String(body.albumId || '').trim().slice(0, 60);
+    if (!ownerId || !voterId) return sendJSON(res, 400, { error: '缺少 ownerId / voterId' });
+    const db = readCommunity();
+    const owner = db.users[ownerId];
+    if (!owner) return sendJSON(res, 404, { error: '榜单不存在' });
+    let liked;
+    if (albumId) {
+      if (!(owner.albums || []).some(a => a.id === albumId)) return sendJSON(res, 404, { error: '专辑不存在' });
+      if (!owner.albumLikes || typeof owner.albumLikes !== 'object') owner.albumLikes = {};
+      if (!owner.albumLikes[albumId] || typeof owner.albumLikes[albumId] !== 'object') owner.albumLikes[albumId] = {};
+      const box = owner.albumLikes[albumId];
+      if (box[voterId]) { delete box[voterId]; liked = false; }
+      else { box[voterId] = { name: voterName, ts: new Date().toISOString() }; liked = true; }
+      if (!Object.keys(box).length) delete owner.albumLikes[albumId];
+    } else {
+      if (!owner.likes || typeof owner.likes !== 'object') owner.likes = {};
+      if (owner.likes[voterId]) { delete owner.likes[voterId]; liked = false; }
+      else { owner.likes[voterId] = { name: voterName, ts: new Date().toISOString() }; liked = true; }
+    }
+    writeCommunity(db);
+    return sendJSON(res, 200, { ok: true, liked, user: publicView(owner) });
+  }
+  // 留言 / 回复：albumId 为空时留言到榜单，带 albumId 时留言到该专辑；replyTo 指向被回复的留言
+  if (pathname === '/api/community/comment' && req.method === 'POST') {
+    const body = await readBody(req);
+    const ownerId = String(body.ownerId || '').trim().slice(0, 60);
+    const voterId = String(body.voterId || '').trim().slice(0, 60);
+    const voterName = String(body.voterName || '匿名听众').trim().slice(0, 24) || '匿名听众';
+    const albumId = String(body.albumId || '').trim().slice(0, 60);
+    const text = String(body.text || '').replace(/\r/g, '').trim().slice(0, 300);
+    if (!ownerId || !voterId) return sendJSON(res, 400, { error: '缺少 ownerId / voterId' });
+    if (!text) return sendJSON(res, 400, { error: '留言内容不能为空' });
+    const db = readCommunity();
+    const owner = db.users[ownerId];
+    if (!owner) return sendJSON(res, 404, { error: '榜单不存在' });
+    let list;
+    if (albumId) {
+      if (!(owner.albums || []).some(a => a.id === albumId)) return sendJSON(res, 404, { error: '专辑不存在' });
+      if (!owner.albumComments || typeof owner.albumComments !== 'object') owner.albumComments = {};
+      if (!Array.isArray(owner.albumComments[albumId])) owner.albumComments[albumId] = [];
+      list = owner.albumComments[albumId];
+    } else {
+      if (!Array.isArray(owner.comments)) owner.comments = [];
+      list = owner.comments;
+    }
+    let replyTo = String(body.replyTo || '').trim().slice(0, 40);
+    if (replyTo && !list.some(c => c && c.id === replyTo)) replyTo = '';
+    const comment = {
+      id: genCommentId(), voterId, voterName, text,
+      ts: new Date().toISOString(), replyTo
+    };
+    list.push(comment);
+    if (list.length > 300) list.splice(0, list.length - 300);
+    writeCommunity(db);
+    return sendJSON(res, 200, { ok: true, comment, user: publicView(owner) });
+  }
+  // 删除留言：本人可删自己的留言，榜单作者可删自己榜单下的任意留言；连同其下回复一并移除
+  if (pathname === '/api/community/comment' && req.method === 'DELETE') {
+    const ownerId = String(parsed.searchParams.get('ownerId') || '').trim().slice(0, 60);
+    const voterId = String(parsed.searchParams.get('voterId') || '').trim().slice(0, 60);
+    const albumId = String(parsed.searchParams.get('albumId') || '').trim().slice(0, 60);
+    const commentId = String(parsed.searchParams.get('commentId') || '').trim().slice(0, 40);
+    if (!ownerId || !voterId || !commentId) return sendJSON(res, 400, { error: '缺少 ownerId / voterId / commentId' });
+    const db = readCommunity();
+    const owner = db.users[ownerId];
+    if (!owner) return sendJSON(res, 404, { error: '榜单不存在' });
+    const list = albumId
+      ? ((owner.albumComments && owner.albumComments[albumId]) || [])
+      : (owner.comments || []);
+    const target = list.find(c => c && c.id === commentId);
+    if (!target) return sendJSON(res, 404, { error: '留言不存在' });
+    if (target.voterId !== voterId && ownerId !== voterId) return sendJSON(res, 403, { error: '只能删除自己的留言' });
+    const remove = new Set([commentId]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const c of list) {
+        if (c && c.replyTo && remove.has(c.replyTo) && !remove.has(c.id)) { remove.add(c.id); grew = true; }
+      }
+    }
+    const next = list.filter(c => !(c && remove.has(c.id)));
+    if (albumId) {
+      if (next.length) owner.albumComments[albumId] = next;
+      else if (owner.albumComments) delete owner.albumComments[albumId];
+    } else {
+      owner.comments = next;
     }
     writeCommunity(db);
     return sendJSON(res, 200, { ok: true, user: publicView(owner) });
@@ -723,7 +886,7 @@ const server = http.createServer(async (req, res) => {
       return sendJSON(res, 200, {
         ok: true,
         service: 'top9-music-api',
-        version: '1.5',
+        version: '1.6',
         upstream: 'itunes.apple.com + music.apple.com (zh editorial notes)',
         cacheEntries: cache.size
       });

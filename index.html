@@ -468,8 +468,9 @@
   .user-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
   .user-card{
     border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;
-    background:var(--card);backdrop-filter:blur(14px);transition:.2s;display:flex;gap:14px;align-items:center;
+    background:var(--card);backdrop-filter:blur(14px);transition:.2s;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
   }
+  .user-card .u-main{flex:1;min-width:0}
   .user-card:hover{border-color:rgba(143,209,221,.45);transform:translateY(-2px)}
   .user-avatar{
     width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
@@ -487,10 +488,85 @@
   .c-card-actions{display:flex;gap:8px;margin-top:10px}
   .c-voters{font-size:10px;color:var(--dim);letter-spacing:.06em}
   .c-empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+  .user-list[hidden],.grid[hidden],.chart-social[hidden],.cmt-section[hidden],.c-empty[hidden]{display:none}
   .c-modal-note{font-size:11px;color:var(--muted);line-height:1.7;margin:8px 0 14px}
   .c-raters{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
   .c-raters li{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;padding:6px 9px;border-radius:8px;background:rgba(165,198,204,.04)}
   .c-raters li b{color:var(--text)}
+  /* 点赞与留言 */
+  .like-btn{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+    background:rgba(165,198,204,.05);color:var(--muted);border-radius:999px;
+    padding:7px 14px;font-size:12px;font-family:inherit;cursor:pointer;transition:.2s;
+  }
+  .like-btn .heart{font-size:13px;line-height:1;color:var(--muted);transition:.2s}
+  .like-btn b{color:var(--text);font-weight:800}
+  .like-btn:hover{border-color:rgba(228,160,141,.55);color:var(--text)}
+  .like-btn.liked{border-color:rgba(233,110,120,.6);background:rgba(233,110,120,.12);color:#f3b3b5}
+  .like-btn.liked .heart{color:#ef7b86}
+  .like-btn.liked b{color:#f7c9cb}
+  .like-btn.sm{padding:4px 10px;font-size:11px;gap:5px}
+  .u-social{flex:0 0 100%;display:flex;align-items:center;gap:10px;margin-top:-4px;padding-left:62px}
+  .u-cmt{font-size:11px;color:var(--dim);white-space:nowrap}
+  .card-social{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+  .chart-social{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:12px 16px;border:1px solid var(--line);border-radius:14px;
+    background:var(--card);backdrop-filter:blur(14px);margin:0 0 18px;
+  }
+  .cs-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .cs-info{font-size:12px;color:var(--muted)}
+  .cs-info b{color:var(--text)}
+  .cs-right{font-size:11px;color:var(--dim)}
+  .cmt-section{
+    margin:26px 0 0;border:1px solid var(--line);border-radius:16px;padding:20px 20px 0;
+    background:var(--card);backdrop-filter:blur(14px);
+  }
+  .cmt-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .cmt-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .cmt-head span,.cmt-count{font-size:11px;color:var(--dim);font-weight:600}
+  .cmt-form{background:rgba(165,198,204,.04);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .cmt-form textarea{
+    width:100%;min-height:64px;resize:vertical;border:0;outline:none;background:transparent;
+    color:var(--text);font-family:inherit;font-size:13px;line-height:1.7;display:block;
+  }
+  .cmt-form textarea::placeholder{color:var(--dim)}
+  .cmt-form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;flex-wrap:wrap}
+  .cmt-as{font-size:11px;color:var(--muted)}
+  .cmt-as b{color:var(--cyan);font-weight:700}
+  .cmt-send{padding:7px 16px;font-size:12px}
+  .cmt-err{font-size:11px;color:#e4a08d;min-height:15px;margin-top:6px}
+  .cmt-reply-hint{
+    font-size:11px;color:var(--muted);background:rgba(143,209,221,.08);
+    border-left:2px solid var(--cyan);padding:6px 10px;border-radius:6px;margin-bottom:8px;
+  }
+  .cmt-reply-hint b{color:var(--cyan)}
+  .cmt-list{margin-top:14px;display:grid;gap:14px;padding-bottom:16px}
+  .cmt{border-top:1px solid var(--line);padding-top:14px}
+  .cmt:first-child{border-top:0;padding-top:0}
+  .cmt-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .cmt-avatar{
+    width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;
+    font-size:11px;font-weight:900;color:var(--bg);background:linear-gradient(135deg,var(--cyan),var(--magenta));
+  }
+  .cmt-name{font-size:12px;font-weight:700;color:var(--text)}
+  .cmt-tag{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .cmt-tag.owner{color:var(--cyan);border-color:rgba(143,209,221,.4)}
+  .cmt-tag.me{color:#d9a679;border-color:rgba(217,166,121,.4)}
+  .cmt-time{font-size:10px;color:var(--dim);margin-left:auto;white-space:nowrap}
+  .cmt-text{font-size:13px;line-height:1.75;color:var(--text);margin:6px 0 4px;white-space:pre-wrap;word-break:break-word}
+  .cmt-actions{display:flex;gap:12px}
+  .cmt-link{
+    border:0;background:none;padding:0;font-family:inherit;font-size:11px;color:var(--dim);
+    cursor:pointer;letter-spacing:.02em;
+  }
+  .cmt-link:hover{color:var(--cyan)}
+  .cmt-link.danger:hover{color:#e4a08d}
+  .cmt-children{margin:12px 0 0 26px;display:grid;gap:12px;border-left:1px solid var(--line);padding-left:12px}
+  .cmt-children .cmt-children{margin-left:0}
+  .cmt-empty{font-size:12px;color:var(--dim);padding:2px 0 4px}
+  .album-like-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .album-like-hint{font-size:11px;color:var(--dim)}
   @media(max-width:680px){
     .wrap{padding:0 16px}
     .grid{grid-template-columns:1fr;gap:16px}
@@ -613,7 +689,24 @@
       </div>
     </div>
     <div class="user-list" id="cUsers"></div>
+    <div class="chart-social" id="cChartSocial" hidden></div>
     <div class="grid" id="cGrid" hidden></div>
+    <section class="cmt-section" id="cComments" hidden>
+      <div class="cmt-head">
+        <h3>留言与回复</h3>
+        <span id="cCmtCount">0 条</span>
+      </div>
+      <div class="cmt-form">
+        <div class="cmt-reply-hint" id="cReplyHint" hidden></div>
+        <textarea id="cCmtInput" maxlength="300" placeholder="看完这份榜单，说点什么吧…"></textarea>
+        <div class="cmt-form-foot">
+          <span class="cmt-as" id="cCmtAs"></span>
+          <button type="button" class="btn-primary cmt-send" id="cCmtSend">发布留言</button>
+        </div>
+        <div class="cmt-err" id="cCmtErr"></div>
+      </div>
+      <div class="cmt-list" id="cCmtList"></div>
+    </section>
     <div class="c-empty" id="cEmpty" hidden></div>
   </section>
 </div>
@@ -1841,6 +1934,7 @@ const USER_KEY = 'electronic_top9_username_v3';
 let cUsers = [], cOwner = null, cView = 'my';
 let cModalState = { ownerId: null, albumId: null };
 let cSaveTimer = null;
+let cReply = { chart: null, album: null };
 
 function cPubStatus(msg, cls){
   const el = document.getElementById('pubStatus');
@@ -1855,6 +1949,180 @@ function apiPost(path, body){
     if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
     return d;
   });
+}
+function voterName(){ return localStorage.getItem(USER_KEY) || '匿名听众'; }
+function cmtTime(ts){
+  const d = new Date(ts);
+  if(isNaN(d.getTime())) return '';
+  const diff = Date.now() - d.getTime();
+  if(diff < 60000) return '刚刚';
+  if(diff < 3600000) return Math.floor(diff/60000) + ' 分钟前';
+  if(diff < 86400000) return Math.floor(diff/3600000) + ' 小时前';
+  if(diff < 86400000 * 7) return Math.floor(diff/86400000) + ' 天前';
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+// 把扁平留言按 replyTo 组装成树并渲染（回复可以继续回复，嵌套展示）
+function cmtTreeHTML(list, ownerId){
+  const items = (list || []).map(c=>Object.assign({}, c, { children: [] }));
+  const map = new Map(items.map(c=>[c.id, c]));
+  const roots = [];
+  for(const c of items){
+    if(c.replyTo && map.has(c.replyTo)) map.get(c.replyTo).children.push(c);
+    else roots.push(c);
+  }
+  const byTime = (a,b)=> String(a.ts||'').localeCompare(String(b.ts||''));
+  roots.sort(byTime);
+  map.forEach(c=>c.children.sort(byTime));
+  const me = voterId();
+  const node = (c, depth)=>{
+    const isMine = c.voterId === me;
+    const isAuthor = c.voterId === ownerId;
+    const canDelete = isMine || me === ownerId;
+    const initial = (c.voterName || '?').trim().slice(0,1).toUpperCase() || '?';
+    return `<div class="cmt">
+      <div class="cmt-top">
+        <span class="cmt-avatar">${esc(initial)}</span>
+        <span class="cmt-name">${esc(c.voterName || '匿名听众')}</span>
+        ${isAuthor?'<span class="cmt-tag owner">榜单作者</span>':''}
+        ${isMine && !isAuthor?'<span class="cmt-tag me">我</span>':''}
+        <span class="cmt-time">${esc(cmtTime(c.ts))}</span>
+      </div>
+      <div class="cmt-text">${esc(c.text || '')}</div>
+      <div class="cmt-actions">
+        <button type="button" class="cmt-link" data-cmt-reply="${esc(c.id)}" data-cmt-name="${esc(c.voterName || '匿名听众')}">回复</button>
+        ${canDelete?`<button type="button" class="cmt-link danger" data-cmt-del="${esc(c.id)}">删除</button>`:''}
+      </div>
+      ${c.children.length?`<div class="cmt-children">${c.children.map(ch=>node(ch, depth+1)).join('')}</div>`:''}
+    </div>`;
+  };
+  return roots.map(c=>node(c, 0)).join('');
+}
+function renderReplyHint(scope){
+  const el = document.getElementById(scope === 'album' ? 'cAlbumReplyHint' : 'cReplyHint');
+  if(!el) return;
+  const r = cReply[scope];
+  if(!r){ el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = `回复 <b>@${esc(r.name)}</b> <button type="button" class="cmt-link" data-cmt-cancel="${scope}">取消回复</button>`;
+}
+function applyCommunityUser(user){
+  if(!user) return;
+  cUsers = cUsers.map(u=>u.id === user.id ? user : u);
+  if(cOwner && cOwner.id === user.id) cOwner = user;
+}
+function refreshCommunityUI(){
+  if(cView !== 'community') return;
+  renderCommunity();
+  if(cModalState.ownerId && document.getElementById('cModal') && !document.getElementById('cModal').hidden) renderAlbumSocial();
+}
+async function toggleLike(ownerId, albumId){
+  if(!ownerId) return;
+  try{
+    const d = await apiPost('/api/community/like', {
+      ownerId, albumId: albumId || '', voterId: voterId(), voterName: voterName()
+    });
+    if(d && d.user){ applyCommunityUser(d.user); refreshCommunityUI(); }
+  }catch(e){
+    const box = document.getElementById((albumId ? 'cAlbumCmtErr' : 'cCmtErr'));
+    if(box) box.textContent = '点赞失败：' + e.message;
+  }
+}
+async function deleteComment(ownerId, albumId, commentId){
+  if(!confirm('删除这条留言？它下面的回复也会一并删除。')) return;
+  try{
+    const url = apiPath(apiBases()[0], '/api/community/comment?ownerId=' + encodeURIComponent(ownerId) +
+      '&voterId=' + encodeURIComponent(voterId()) + '&commentId=' + encodeURIComponent(commentId) +
+      '&albumId=' + encodeURIComponent(albumId || ''));
+    const res = await fetch(url, { method: 'DELETE' });
+    const d = await res.json().catch(()=>({}));
+    if(!res.ok) throw new Error(d.error || ('HTTP ' + res.status));
+    applyCommunityUser(d.user);
+    refreshCommunityUI();
+  }catch(e){ alert('删除失败：' + e.message); }
+}
+async function sendComment(scope){
+  const isAlbum = scope === 'album';
+  const owner = isAlbum ? (cUsers.find(u=>u.id === cModalState.ownerId) || cOwner) : cOwner;
+  if(!owner) return;
+  const albumId = isAlbum ? cModalState.albumId : '';
+  const ta = document.getElementById(isAlbum ? 'cAlbumCmtInput' : 'cCmtInput');
+  const err = document.getElementById(isAlbum ? 'cAlbumCmtErr' : 'cCmtErr');
+  const btn = document.getElementById(isAlbum ? 'cAlbumCmtSend' : 'cCmtSend');
+  if(!ta || !btn) return;
+  const text = ta.value.trim();
+  if(!text){ if(err) err.textContent = '先写点内容再发送'; ta.focus(); return; }
+  if(err) err.textContent = '';
+  btn.disabled = true;
+  try{
+    const d = await apiPost('/api/community/comment', {
+      ownerId: owner.id, albumId, voterId: voterId(), voterName: voterName(),
+      text, replyTo: (cReply[scope] && cReply[scope].id) || ''
+    });
+    if(d && d.user){
+      ta.value = '';
+      cReply[scope] = null;
+      applyCommunityUser(d.user);
+      refreshCommunityUI();
+    }
+  }catch(e){
+    if(err) err.textContent = '发送失败：' + e.message;
+  }finally{
+    btn.disabled = false;
+  }
+}
+function renderChartSocial(){
+  if(!cOwner) return;
+  const u = cOwner;
+  const likes = u.likes || {};
+  const n = Object.keys(likes).length;
+  const liked = !!likes[voterId()];
+  const cnt = (u.comments || []).length;
+  const box = document.getElementById('cChartSocial');
+  if(box){
+    box.innerHTML = `<div class="cs-left">
+        <button type="button" class="like-btn ${liked?'liked':''}" data-like-owner="${esc(u.id)}" aria-pressed="${liked}"><span class="heart">♥</span> ${liked?'已赞':'点赞'} <b>${n}</b></button>
+        <span class="cs-info"><b>${cnt}</b> 条留言</span>
+      </div>
+      <span class="cs-right">当前身份：${esc(voterName())}（可在「我的榜单」修改昵称）</span>`;
+  }
+  const as = document.getElementById('cCmtAs');
+  if(as) as.innerHTML = '以 <b>' + esc(voterName()) + '</b> 的身份留言';
+  const ta = document.getElementById('cCmtInput');
+  if(ta) ta.placeholder = '看完「' + u.username + '」的榜单，说点什么吧…';
+  renderChartComments();
+}
+function renderChartComments(){
+  if(!cOwner) return;
+  const list = cOwner.comments || [];
+  const cntEl = document.getElementById('cCmtCount');
+  if(cntEl) cntEl.textContent = list.length + ' 条';
+  const box = document.getElementById('cCmtList');
+  if(box) box.innerHTML = list.length ? cmtTreeHTML(list, cOwner.id) : '<div class="cmt-empty">还没有留言，来说第一句吧。</div>';
+  renderReplyHint('chart');
+}
+function renderAlbumSocial(){
+  const owner = cUsers.find(u=>u.id === cModalState.ownerId) || cOwner;
+  const a = owner && owner.albums.find(x=>x.id === cModalState.albumId);
+  if(!owner || !a) return;
+  const likes = (owner.albumLikes && owner.albumLikes[a.id]) || {};
+  const n = Object.keys(likes).length;
+  const liked = !!likes[voterId()];
+  const btn = document.getElementById('cAlbumLikeBtn');
+  if(btn){
+    btn.className = 'like-btn' + (liked ? ' liked' : '');
+    btn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+    btn.innerHTML = `<span class="heart">♥</span> ${liked?'已赞':'点赞'} <b>${n}</b>`;
+  }
+  const hint = document.getElementById('cAlbumLikeHint');
+  if(hint) hint.textContent = n ? `${n} 人觉得这张专辑不错` : '喜欢这张专辑就点个赞吧';
+  const list = (owner.albumComments && owner.albumComments[a.id]) || [];
+  const cnt = document.getElementById('cAlbumCmtCount');
+  if(cnt) cnt.textContent = list.length + ' 条';
+  const box = document.getElementById('cAlbumCmtList');
+  if(box) box.innerHTML = list.length ? cmtTreeHTML(list, owner.id) : '<div class="cmt-empty">还没有人讨论这张专辑，来写第一条吧。</div>';
+  const as = document.getElementById('cAlbumCmtAs');
+  if(as) as.innerHTML = '以 <b>' + esc(voterName()) + '</b> 的身份留言';
+  renderReplyHint('album');
 }
 function communityAlbumStat(owner, a){
   const all = [], voters = new Set();
@@ -1947,8 +2215,11 @@ function renderCommunity(){
   const cUsersBox = document.getElementById('cUsers');
   const cGrid = document.getElementById('cGrid');
   const back = document.getElementById('cBackBtn');
+  const cSocial = document.getElementById('cChartSocial');
+  const cComments = document.getElementById('cComments');
   if(cOwner){
     cUsersBox.hidden = true; cGrid.hidden = false; back.hidden = false;
+    cSocial.hidden = false; cComments.hidden = false;
     document.getElementById('cTitle').textContent = cOwner.username + ' 的 2026 Top 10';
     document.getElementById('cDesc').textContent = '来自「所有人的榜单」 · 点击任意专辑卡片，按 myPitchfork 逐首曲目 0.0–10.0 打分，总分与评分人数会实时汇总给所有人。';
     cEmpty.hidden = true;
@@ -1960,6 +2231,10 @@ function renderCommunity(){
       const st = communityAlbumStat(cOwner,a), accent = a.accent || '#8fd1dd';
       const mine = cOwner.publicRatings && cOwner.publicRatings[a.id] && cOwner.publicRatings[a.id][voterId()];
       const myCnt = mine ? Object.keys(cleanLocalScores(mine.scores)).length : 0;
+      const aLikes = (cOwner.albumLikes && cOwner.albumLikes[a.id]) || {};
+      const aLikeN = Object.keys(aLikes).length;
+      const aLikeLiked = !!aLikes[voterId()];
+      const aCmtN = ((cOwner.albumComments && cOwner.albumComments[a.id]) || []).length;
       return `<article class="card" style="--accent:${esc(accent)}">
         <div class="card-top">
           <div class="rank"><b>#${String(i+1).padStart(2,'0')}</b><span>RANK</span></div>
@@ -1975,14 +2250,20 @@ function renderCommunity(){
           <div class="rate-block">
             <div class="rate-head"><span>大家的评分</span><span class="my-score">${st.voters} 人评分</span></div>
             <div class="rate-progress"><i style="width:${Math.round(myCnt/Math.max(1,(a.tracks||[]).length)*100)}%"></i></div>
+            <div class="card-social">
+              <button type="button" class="like-btn sm${aLikeLiked?' liked':''}" data-like-album="${esc(a.id)}" aria-pressed="${aLikeLiked}"><span class="heart">♥</span> <b>${aLikeN}</b></button>
+              <span class="c-voters">留言 ${aCmtN}</span>
+            </div>
             <button class="detail-btn" data-copen="${esc(a.id)}" style="width:100%">${myCnt?'修改我的逐曲打分':'逐曲打分'} ↗</button>
           </div>
         </div>
       </article>`;
     }).join('');
+    renderChartSocial();
     return;
   }
   cUsersBox.hidden = false; cGrid.hidden = true; back.hidden = true;
+  cSocial.hidden = true; cComments.hidden = true;
   document.getElementById('cTitle').textContent = '所有人的榜单';
   document.getElementById('cDesc').textContent = '每位听众设定一个用户名，把自己的 2026 年度电子专辑 Top 10 保存上传；别人可查看并逐首曲目打分，总分与评分人数实时汇总。';
   if(!cUsers.length){
@@ -1994,13 +2275,21 @@ function renderCommunity(){
   cUsersBox.innerHTML = cUsers.map(u=>{
     const st = u.stats || {};
     const initial = (u.username || '?').trim().slice(0,1).toUpperCase();
+    const uLikes = u.likes || {};
+    const uLikeN = Object.keys(uLikes).length;
+    const uLiked = !!uLikes[voterId()];
+    const uCmtN = (u.comments || []).length;
     return `<div class="user-card" data-cowner="${esc(u.id)}">
       <div class="user-avatar">${esc(initial)}</div>
-      <div>
+      <div class="u-main">
         <div class="u-name">${esc(u.username)}${u.id===voterId()?' · 我':''}</div>
         <div class="u-meta">${st.albumCount||0} 张专辑 · ${st.totalVoters||0} 位真实评分者<br>${esc(String(u.updatedAt||'').slice(0,10))}</div>
       </div>
       <div class="u-score">${st.avgScore==null?'—':fmtScore(st.avgScore)}<small>榜单均分</small></div>
+      <div class="u-social">
+        <button type="button" class="like-btn sm${uLiked?' liked':''}" data-like-owner="${esc(u.id)}" aria-pressed="${uLiked}"><span class="heart">♥</span> <b>${uLikeN}</b></button>
+        <span class="u-cmt">留言 ${uCmtN}</span>
+      </div>
     </div>`;
   }).join('');
 }
@@ -2027,6 +2316,7 @@ function closeCModal(){
   const el = document.getElementById('cModal');
   if(el) el.hidden = true;
   cModalState = {ownerId:null, albumId:null};
+  cReply.album = null;
   document.body.style.overflow = '';
 }
 function openCommunityAlbum(ownerId, albumId){
@@ -2035,6 +2325,7 @@ function openCommunityAlbum(ownerId, albumId){
   if(!owner || !a) return;
   ensureCModal();
   cModalState = {ownerId, albumId};
+  cReply.album = null;
   const accent = a.accent || '#8fd1dd';
   const tracks = (a.tracks && a.tracks.length) ? a.tracks : ['整张专辑（未拆分曲目）'];
   const pub = (owner.publicRatings && owner.publicRatings[albumId]) || {};
@@ -2075,8 +2366,26 @@ function openCommunityAlbum(ownerId, albumId){
        </div>
        <h3 class="section-title" style="margin-top:20px">大家的评分</h3>
        <ul class="c-raters" id="cRaters"></ul>
+     </div>
+     <div class="pf-block album-social">
+       <div class="album-like-row">
+         <button type="button" class="like-btn" id="cAlbumLikeBtn" aria-pressed="false"><span class="heart">♥</span> 点赞 <b>0</b></button>
+         <span class="album-like-hint" id="cAlbumLikeHint">喜欢这张专辑就点个赞吧</span>
+       </div>
+       <h3 class="section-title">专辑讨论 <span class="cmt-count" id="cAlbumCmtCount">0 条</span></h3>
+       <div class="cmt-form">
+         <div class="cmt-reply-hint" id="cAlbumReplyHint" hidden></div>
+         <textarea id="cAlbumCmtInput" maxlength="300" placeholder="聊聊这张专辑…"></textarea>
+         <div class="cmt-form-foot">
+           <span class="cmt-as" id="cAlbumCmtAs"></span>
+           <button type="button" class="btn-primary cmt-send" id="cAlbumCmtSend">发布</button>
+         </div>
+         <div class="cmt-err" id="cAlbumCmtErr"></div>
+       </div>
+       <div class="cmt-list" id="cAlbumCmtList"></div>
      </div>`;
   updateCScoreboard();
+  renderAlbumSocial();
   document.getElementById('cModal').hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -2150,7 +2459,11 @@ document.getElementById('viewTabs').addEventListener('click', e=>{
 document.getElementById('pubBtn').addEventListener('click', publishMyChart);
 document.getElementById('pubUnlistBtn').addEventListener('click', unlistMyChart);
 document.getElementById('cRefreshBtn').addEventListener('click', ()=>loadCommunity());
-document.getElementById('cBackBtn').addEventListener('click', ()=>{ cOwner = null; renderCommunity(); });
+document.getElementById('cBackBtn').addEventListener('click', ()=>{
+  cOwner = null; cReply.chart = null;
+  const ta = document.getElementById('cCmtInput'); if(ta) ta.value = '';
+  renderCommunity();
+});
 document.addEventListener('click', e=>{
   if(e.target.id === 'cModalClose'){ closeCModal(); return; }
   if(e.target.id === 'cpfClearBtn'){
@@ -2158,6 +2471,31 @@ document.addEventListener('click', e=>{
     const n = document.getElementById('cpfNote'); if(n) n.value='';
     submitCommunityScore(); return;
   }
+  const likeOwner = e.target.closest('[data-like-owner]');
+  if(likeOwner){ toggleLike(likeOwner.dataset.likeOwner, ''); return; }
+  const likeAlbum = e.target.closest('[data-like-album]');
+  if(likeAlbum){ toggleLike(cOwner ? cOwner.id : cModalState.ownerId, likeAlbum.dataset.likeAlbum); return; }
+  const replyBtn = e.target.closest('[data-cmt-reply]');
+  if(replyBtn){
+    const scope = replyBtn.closest('#cModal') ? 'album' : 'chart';
+    cReply[scope] = { id: replyBtn.dataset.cmtReply, name: replyBtn.dataset.cmtName || '匿名听众' };
+    renderReplyHint(scope);
+    const ta = document.getElementById(scope === 'album' ? 'cAlbumCmtInput' : 'cCmtInput');
+    if(ta){ ta.focus(); if(ta.scrollIntoView) ta.scrollIntoView({block:'center', behavior:'smooth'}); }
+    return;
+  }
+  const cancelReply = e.target.closest('[data-cmt-cancel]');
+  if(cancelReply){ const sc = cancelReply.dataset.cmtCancel; cReply[sc] = null; renderReplyHint(sc); return; }
+  const delBtn = e.target.closest('[data-cmt-del]');
+  if(delBtn){
+    const scope = delBtn.closest('#cModal') ? 'album' : 'chart';
+    const oid = scope === 'album' ? cModalState.ownerId : (cOwner && cOwner.id);
+    if(oid) deleteComment(oid, scope === 'album' ? cModalState.albumId : '', delBtn.dataset.cmtDel);
+    return;
+  }
+  if(e.target.id === 'cCmtSend'){ sendComment('chart'); return; }
+  if(e.target.id === 'cAlbumCmtSend'){ sendComment('album'); return; }
+  if(e.target.closest('#cAlbumLikeBtn')){ toggleLike(cModalState.ownerId, cModalState.albumId); return; }
   const ownerCard = e.target.closest('[data-cowner]');
   if(ownerCard){
     cOwner = cUsers.find(u=>u.id === ownerCard.dataset.cowner) || null;
