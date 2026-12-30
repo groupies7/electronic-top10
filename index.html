@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 年度电子专辑 Top 10 · 评分榜</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --bg:#0d1411;
+    --card:rgba(26,44,48,.80);
+    --line:rgba(165,198,204,.14);
+    --line-strong:rgba(165,198,204,.28);
+    --text:#e9f9fa;
+    --muted:#93aeb1;
+    --dim:#5f7c80;
+    --cyan:#8fd1dd;
+    --magenta:#d9a679;
+    --violet:#558997;
+    --gold:#e6c49b;
+    --radius:20px;
+    --shadow:0 22px 60px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  /* 滚动条融入页面底色：细轨透明、雾蓝滑块，悬停转暖肤琥珀 */
+  html,body,.modal-box,.os-results{scrollbar-width:thin;scrollbar-color:rgba(165,198,204,.24) transparent}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{
+    background:rgba(165,198,204,.20);border-radius:99px;
+    border:2px solid transparent;background-clip:padding-box;
+    transition:background .2s ease;
+  }
+  ::-webkit-scrollbar-thumb:hover{background:rgba(217,166,121,.48);background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:active{background:rgba(217,166,121,.68);background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:transparent}
+  .modal-box::-webkit-scrollbar{width:9px}
+  .modal-box::-webkit-scrollbar-thumb{border:3px solid transparent;background:rgba(165,198,204,.20)}
+  .modal-box::-webkit-scrollbar-thumb:hover{background:rgba(217,166,121,.50)}
+  .os-results::-webkit-scrollbar{width:6px}
+  .os-results::-webkit-scrollbar-thumb{border:1px solid transparent;background:rgba(165,198,204,.24)}
+  body{
+    margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  .bg-grid{
+    position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:linear-gradient(rgba(165,198,204,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(165,198,204,.035) 1px,transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 20%,transparent 80%);
+  }
+  .grain{
+    position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.055;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .glow{position:fixed;pointer-events:none;z-index:0;border-radius:50%;filter:blur(120px);opacity:.30}
+  .glow-a{width:580px;height:580px;top:-220px;left:-120px;background:#558997}
+  .glow-b{width:520px;height:520px;top:-160px;right:-140px;background:#a5c6cc;opacity:.20}
+  .glow-c{width:460px;height:460px;bottom:-220px;left:45%;background:#aa937e;opacity:.15}
+  .wrap{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:0 28px}
+
+  /* Header */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:24px 0;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--magenta));
+    box-shadow:0 0 26px rgba(143,209,221,.32);
+  }
+  .brand-mark svg{width:22px;height:22px}
+  .brand-name{font-weight:800;letter-spacing:.14em;font-size:14px}
+  .brand-sub{display:block;font-size:10px;letter-spacing:.22em;color:var(--muted);margin-top:2px;font-weight:500}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .eq{display:flex;align-items:flex-end;gap:3px;height:20px;padding:0 4px}
+  .eq i{width:3px;border-radius:3px;background:linear-gradient(var(--cyan),var(--magenta));animation:eq 1.1s ease-in-out infinite alternate}
+  .eq i:nth-child(1){height:9px;animation-delay:.05s}
+  .eq i:nth-child(2){height:17px;animation-delay:.25s}
+  .eq i:nth-child(3){height:12px;animation-delay:.45s}
+  .eq i:nth-child(4){height:20px;animation-delay:.15s}
+  .eq i:nth-child(5){height:8px;animation-delay:.35s}
+  @keyframes eq{to{height:4px}}
+  .pill{border:1px solid var(--line);background:rgba(165,198,204,.05);color:var(--muted);
+    padding:8px 14px;border-radius:999px;font-size:12px;letter-spacing:.04em}
+  .pill strong{color:var(--cyan);font-weight:700}
+  .btn-primary{
+    border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;letter-spacing:.03em;
+    padding:9px 16px;border-radius:999px;color:#0d1411;
+    background:linear-gradient(100deg,var(--cyan),#c3e4e9);
+    box-shadow:0 0 22px rgba(143,209,221,.25);transition:.2s;
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 0 30px rgba(143,209,221,.42)}
+
+  /* Hero */
+  .hero{padding:34px 0 30px;display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.24em;
+    color:var(--cyan);text-transform:uppercase;font-weight:700;margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  h1{
+    margin:0;font-size:clamp(34px,5vw,62px);line-height:1.08;font-weight:900;letter-spacing:-.03em;
+    background:linear-gradient(100deg,#f3fbfb 10%,#c3e4e9 42%,var(--cyan) 72%,var(--magenta));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{margin:16px 0 0;color:var(--muted);font-size:14px;line-height:1.85;max-width:600px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px;backdrop-filter:blur(14px)}
+  .stat-label{font-size:11px;color:var(--dim);letter-spacing:.1em;margin-bottom:8px}
+  .stat-val{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--text)}
+  .stat-val small{font-size:12px;color:var(--muted);font-weight:600;margin-left:3px}
+  .stat-val.accent{color:var(--cyan)}
+
+  /* Toolbar */
+  .toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+    padding:18px 20px;margin:4px 0 26px;border:1px solid var(--line);border-radius:18px;
+    background:rgba(20,38,43,.72);backdrop-filter:blur(16px);
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    cursor:pointer;border:1px solid var(--line);background:rgba(165,198,204,.04);color:var(--muted);
+    padding:7px 14px;border-radius:999px;font-size:12px;font-weight:600;transition:.2s ease;font-family:inherit;
+  }
+  .chip:hover{color:var(--text);border-color:var(--line-strong);background:rgba(165,198,204,.09)}
+  .chip.active{color:#0d1411;background:linear-gradient(100deg,var(--cyan),#c3e4e9);border-color:transparent;
+    box-shadow:0 0 20px rgba(143,209,221,.25)}
+  .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .search{position:relative;display:flex;align-items:center}
+  .search svg{position:absolute;left:12px;width:14px;height:14px;color:var(--dim);pointer-events:none}
+  .search input{
+    width:190px;padding:9px 12px 9px 34px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(165,198,204,.05);color:var(--text);font-size:12px;outline:none;font-family:inherit;transition:.2s;
+  }
+  .search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(143,209,221,.12)}
+  .search input::placeholder{color:var(--dim)}
+  select{
+    padding:9px 30px 9px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(165,198,204,.05);color:var(--text);font-size:12px;outline:none;
+    font-family:inherit;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0b8' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 12px center;
+  }
+  select option{background:#18292e;color:#e9f9fa}
+  .toggle{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:12px;color:var(--muted);
+    user-select:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;transition:.2s}
+  .toggle:hover{color:var(--text)}
+  .toggle input{accent-color:var(--cyan);cursor:pointer;margin:0}
+  .toggle.on{border-color:rgba(143,209,221,.42);color:var(--cyan);background:rgba(143,209,221,.07)}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-bottom:40px}
+  .card{
+    position:relative;border-radius:var(--radius);border:1px solid var(--line);
+    background:var(--card);backdrop-filter:blur(16px);overflow:hidden;
+    box-shadow:var(--shadow);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s;
+    display:flex;flex-direction:column;
+  }
+  .card::before{content:"";position:absolute;inset:0 0 auto;height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55;transition:opacity .28s}
+  .card:hover{transform:translateY(-6px);border-color:var(--line-strong);
+    box-shadow:0 28px 70px rgba(0,0,0,.6),0 0 34px color-mix(in srgb,var(--accent) 14%,transparent)}
+  .card:hover::before{opacity:1}
+  .card.rated{border-color:color-mix(in srgb,var(--accent) 42%,transparent)}
+  .card-top{position:relative;padding:18px 18px 0;display:flex;justify-content:center}
+  .cover{
+    width:100%;aspect-ratio:1.28/1;border-radius:14px;overflow:hidden;position:relative;
+    border:1px solid rgba(165,198,204,.10);box-shadow:0 12px 30px rgba(0,0,0,.45);cursor:pointer;
+  }
+  .cover svg,.cover img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+  .card:hover .cover svg,.card:hover .cover img{transform:scale(1.06)}
+  .rank{
+    position:absolute;top:26px;left:26px;z-index:2;min-width:52px;padding:6px 10px 7px;
+    border-radius:11px;background:rgba(13,20,17,.78);backdrop-filter:blur(10px);
+    border:1px solid rgba(165,198,204,.22);text-align:center;
+  }
+  .rank b{display:block;font-size:19px;line-height:1;font-weight:900;letter-spacing:-.03em;color:var(--accent)}
+  .rank span{display:block;font-size:9px;letter-spacing:.18em;color:var(--muted);margin-top:3px}
+  .score-badge{
+    position:absolute;top:26px;right:26px;z-index:2;padding:7px 12px;border-radius:11px;
+    background:rgba(13,20,17,.84);backdrop-filter:blur(10px);border:1px solid rgba(165,198,204,.22);text-align:right;
+  }
+  .score-badge b{font-size:20px;font-weight:900;line-height:1;color:var(--text);letter-spacing:-.02em}
+  .score-badge small{font-size:10px;color:var(--muted);margin-left:2px}
+  .score-badge span{display:block;font-size:9px;color:var(--dim);margin-top:3px;letter-spacing:.08em}
+  .card-body{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+  .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-bottom:8px}
+  .genre{color:var(--accent);font-weight:700;letter-spacing:.06em}
+  .dot{width:3px;height:3px;border-radius:50%;background:var(--dim)}
+  .album-title{margin:0;font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.3;cursor:pointer;transition:color .2s}
+  .album-title:hover{color:var(--accent)}
+  .artist{font-size:13px;color:var(--muted);margin:5px 0 12px;font-weight:500}
+  .desc{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .desc-src{display:block;font-size:10px;letter-spacing:.04em;color:var(--magenta);margin:-10px 0 14px;opacity:.9}
+  .txt + .desc-src{margin-top:6px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:rgba(165,198,204,.03)}
+  .rate-block{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}
+  .rate-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+  .rate-head span{font-size:11px;color:var(--dim);letter-spacing:.04em}
+  .rate-head .my-score{font-size:11px;color:var(--accent);font-weight:700;white-space:nowrap}
+  .rate-progress{height:4px;border-radius:99px;background:rgba(165,198,204,.12);overflow:hidden;margin-bottom:12px}
+  .rate-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .3s}
+  .detail-btn{
+    border:1px solid rgba(143,209,221,.35);background:rgba(143,209,221,.09);color:var(--accent);
+    border-radius:9px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:.2s;font-family:inherit;white-space:nowrap;
+  }
+  .detail-btn:hover{color:#0d1411;background:var(--cyan);border-color:transparent}
+  .manage-row{display:flex;gap:8px;margin-top:12px}
+  .mini-btn{
+    border:1px solid transparent;background:rgba(165,198,204,.045);color:var(--dim);
+    border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  .mini-btn:hover{color:var(--text);background:rgba(165,198,204,.10)}
+  .mini-btn.danger:hover{color:#e4a08d;background:rgba(217,120,110,.12)}
+
+  /* Pitchfork / myPitchfork style scoring */
+  .modal-box.rate-box{width:min(920px,100%);grid-template-columns:280px 1fr}
+  .pf-score{display:flex;align-items:center;gap:18px;padding:16px 18px;border-radius:14px;
+    background:rgba(13,20,17,.55);border:1px solid rgba(143,209,221,.28);margin-bottom:14px}
+  .pf-score .num{font-size:58px;font-weight:900;line-height:.9;letter-spacing:-.05em;color:var(--accent);font-variant-numeric:tabular-nums}
+  .pf-score .num small{font-size:13px;font-weight:600;color:var(--dim);letter-spacing:0}
+  .pf-score .tier{font-size:13px;font-weight:800;color:var(--text)}
+  .pf-score .sub{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .pf-scale{font-size:10px;color:var(--dim);line-height:1.7;margin:0 0 16px}
+  .pf-tracklist{display:grid;gap:7px;margin-bottom:14px}
+  .pf-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+    border:1px solid var(--line);background:rgba(13,20,17,.4);transition:.2s}
+  .pf-row.scored{border-color:rgba(143,209,221,.32);background:rgba(143,209,221,.07)}
+  .pf-row .no{font-size:11px;font-weight:800;color:var(--dim);width:22px;flex:none;font-variant-numeric:tabular-nums}
+  .pf-row .name{flex:1;min-width:0;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pf-row input{width:66px;flex:none;padding:7px 6px;text-align:center;border-radius:8px;
+    border:1px solid rgba(165,198,204,.25);background:rgba(8,14,13,.75);color:var(--accent);
+    font-size:14px;font-weight:800;font-family:inherit;outline:none;font-variant-numeric:tabular-nums}
+  .pf-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(143,209,221,.12)}
+  .pf-row input::placeholder{color:#3f5b61;font-weight:500;font-size:12px}
+  .pf-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;
+    border:1px dashed var(--line-strong);background:rgba(165,198,204,.03);margin-bottom:14px}
+  .pf-tools span{font-size:11px;color:var(--muted)}
+  .pf-tools input{width:66px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);
+    background:rgba(13,20,17,.6);color:var(--text);font-size:12px;text-align:center;font-family:inherit;outline:none}
+  .pf-tools button,.pf-foot button{
+    border:1px solid rgba(143,209,221,.35);background:rgba(143,209,221,.09);color:var(--accent);
+    border-radius:8px;padding:6px 11px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;
+  }
+  .pf-tools button:hover,.pf-foot button:hover{background:var(--cyan);color:#0d1411;border-color:transparent}
+  .pf-note{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(13,20,17,.55);color:var(--text);font-size:12px;line-height:1.6;outline:none;font-family:inherit;resize:vertical;min-height:64px}
+  .pf-note:focus{border-color:var(--cyan)}
+  .pf-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+  .pf-status{font-size:11px;color:var(--cyan)}
+
+  /* Empty state */
+  .empty{
+    text-align:center;padding:66px 24px;border:1px dashed var(--line-strong);border-radius:22px;
+    background:rgba(20,38,43,.55);margin-bottom:40px;backdrop-filter:blur(10px);
+  }
+  .empty[hidden]{display:none}
+  .empty-icon{
+    width:64px;height:64px;margin:0 auto 18px;border-radius:18px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(143,209,221,.18),rgba(217,166,121,.22));
+    border:1px solid rgba(143,209,221,.3);color:var(--cyan);
+  }
+  .empty-icon svg{width:30px;height:30px}
+  .empty b{display:block;color:var(--text);font-size:20px;margin-bottom:10px}
+  .empty p{color:var(--muted);font-size:13px;line-height:1.8;margin:0 auto 22px;max-width:460px}
+  .empty-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  /* Footer */
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--dim);font-size:12px;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn-ghost{
+    border:1px solid var(--line);background:rgba(165,198,204,.05);color:var(--muted);
+    border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;transition:.2s;font-family:inherit;
+  }
+  .btn-ghost:hover{color:var(--text);border-color:var(--line-strong)}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
+    background:rgba(7,12,11,.84);backdrop-filter:blur(10px);animation:fade .2s ease}
+  .modal[hidden]{display:none}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal-box{
+    width:min(860px,100%);max-height:90vh;overflow:auto;border-radius:22px;
+    border:1px solid var(--line-strong);background:#18292e;box-shadow:0 40px 100px rgba(0,0,0,.7);
+    position:relative;display:grid;grid-template-columns:320px 1fr;
+  }
+  .modal-box.form-box{display:block;width:min(680px,100%)}
+  .modal-close{
+    position:absolute;top:14px;right:14px;z-index:3;width:34px;height:34px;border-radius:10px;
+    border:1px solid var(--line);background:rgba(13,20,17,.76);color:var(--text);font-size:18px;cursor:pointer;line-height:1;
+  }
+  .modal-close:hover{background:rgba(165,198,204,.12)}
+  .modal-art{padding:20px;display:flex;flex-direction:column;gap:16px;background:#111e22;border-right:1px solid var(--line)}
+  .modal-art .cover{aspect-ratio:1;cursor:default}
+  .modal-art .mini-stat{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:8px 2px;border-bottom:1px solid var(--line)}
+  .modal-art .mini-stat b{color:var(--text)}
+  .modal-info{padding:30px 32px}
+  .modal-info .eyebrow{margin-bottom:10px}
+  .modal-info h2{margin:0 0 6px;font-size:30px;font-weight:900;letter-spacing:-.02em}
+  .modal-info .artist{font-size:15px;margin:0 0 18px}
+  .section-title{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase;margin:0 0 8px;font-weight:700}
+  .modal-info p.txt{font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 20px}
+  .modal-info .pf-block{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+
+  /* Form */
+  .form-head{padding:26px 30px 18px;border-bottom:1px solid var(--line)}
+  .form-head h2{margin:0;font-size:21px;font-weight:800}
+  .form-head p{margin:6px 0 0;font-size:12px;color:var(--muted)}
+  .form-body{padding:22px 30px 26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.full{grid-column:1 / -1}
+  .field label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+  .field label em{color:var(--cyan);font-style:normal}
+  .field input,.field textarea,.field select{
+    width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(165,198,204,.05);color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:.2s;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(143,209,221,.1)}
+  .field textarea{resize:vertical;min-height:70px;line-height:1.6}
+  .field input[type="color"]{padding:4px;height:40px;cursor:pointer}
+  .field select option{background:#18292e;color:#e9f9fa}
+  .cover-choice{display:flex;gap:8px;flex-wrap:wrap}
+  .cover-choice button{
+    flex:1;min-width:110px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(165,198,204,.04);color:var(--muted);font-size:12px;cursor:pointer;font-family:inherit;transition:.2s;
+  }
+  .cover-choice button.active{color:#0d1411;background:var(--cyan);border-color:transparent;font-weight:700}
+  .cover-preview{
+    height:112px;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:#14262b;
+    display:grid;place-items:center;color:var(--dim);font-size:12px;
+  }
+  .cover-preview img,.cover-preview svg{width:100%;height:100%;object-fit:cover}
+  .form-foot{padding:16px 30px 24px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line)}
+  .online-search{padding:18px 30px;background:rgba(131,185,197,.06);border-bottom:1px solid var(--line)}
+  .os-title{font-size:11px;letter-spacing:.1em;color:var(--cyan);font-weight:700;margin-bottom:10px}
+  .os-row{display:flex;gap:8px}
+  .os-row input{
+    flex:1;min-width:0;padding:9px 12px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(13,20,17,.55);color:var(--text);font-size:12px;outline:none;font-family:inherit;
+  }
+  .os-row input:focus{border-color:var(--cyan)}
+  .os-row input::placeholder{color:var(--dim)}
+  .os-btn{
+    border:0;border-radius:9px;padding:9px 16px;background:var(--cyan);color:#0d1411;
+    font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;transition:.2s;
+  }
+  .os-btn:hover{background:#b7e4ec}
+  .os-btn:disabled{opacity:.55;cursor:wait}
+  .os-status{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+  .os-status.err{color:#e4a08d}
+  .os-status.ok{color:var(--cyan)}
+  .note-import{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .note-import button{
+    font:inherit;font-size:11px;font-weight:700;letter-spacing:.03em;cursor:pointer;
+    border:1px solid rgba(143,209,221,.34);background:rgba(143,209,221,.08);color:var(--cyan);
+    border-radius:99px;padding:5px 11px;transition:all .18s ease;
+  }
+  .note-import button:hover:not(:disabled){background:rgba(143,209,221,.18);border-color:var(--cyan)}
+  .note-import button:disabled{opacity:.5;cursor:wait}
+  .note-import span{font-size:10px;color:var(--dim);line-height:1.4}
+  .os-results{margin-top:12px;max-height:250px;overflow:auto;display:grid;gap:7px}
+  .os-results[hidden]{display:none}
+  .os-item{
+    display:flex;align-items:center;gap:11px;padding:7px 9px;border-radius:10px;
+    border:1px solid var(--line);background:rgba(13,20,17,.45);cursor:pointer;transition:.2s;text-align:left;
+  }
+  .os-item:hover{border-color:var(--cyan);background:rgba(143,209,221,.1)}
+  .os-item img{width:44px;height:44px;border-radius:7px;object-fit:cover;flex:none;background:#14262b}
+  .os-item .t{flex:1;min-width:0}
+  .os-item .t b{display:block;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .os-item .t span{display:block;font-size:11px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .os-badge{font-size:10px;padding:3px 7px;border-radius:6px;border:1px solid rgba(217,166,121,.45);color:var(--magenta);white-space:nowrap}
+  .os-badge.ep{border-color:rgba(143,209,221,.45);color:var(--cyan)}
+  .os-badge.single{border-color:rgba(165,198,204,.3);color:var(--muted)}
+  .os-group{font-size:10px;letter-spacing:.16em;color:var(--muted);padding:5px 2px 1px;display:flex;align-items:center;gap:8px}
+  .os-group::after{content:"";flex:1;height:1px;background:var(--line)}
+  .os-artist{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--cyan);padding:9px 2px 2px;display:flex;align-items:center;gap:8px}
+  .os-artist::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--magenta);flex:none}
+  .os-artist span{font-size:10px;font-weight:500;color:var(--dim);letter-spacing:0}
+
+  /* 删除确认弹窗：展示专辑封面，配色随封面提取 */
+  .del-dialog{
+    position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:20px;
+    background:rgba(5,10,8,.8);backdrop-filter:blur(12px);animation:fade .18s ease;
+  }
+  .del-dialog[hidden]{display:none}
+  .del-box{
+    --dlg1:#8fd1dd;--dlg2:#d9a679;--dlg-bg1:#0f1a18;--dlg-bg2:#080d0c;
+    --dlg-glow:rgba(143,209,221,.3);--dlg-line:rgba(143,209,221,.36);
+    width:min(400px,100%);border-radius:24px;padding:26px 24px 22px;position:relative;text-align:center;
+    background:
+      radial-gradient(120% 75% at 50% 0%, var(--dlg-glow), transparent 62%),
+      linear-gradient(165deg, var(--dlg-bg1), var(--dlg-bg2));
+    border:1px solid var(--dlg-line);
+    box-shadow:0 34px 90px rgba(0,0,0,.65), 0 0 70px var(--dlg-glow);
+    transition:background .45s ease, border-color .45s ease, box-shadow .45s ease;
+    animation:delIn .24s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes delIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+  .del-art{
+    width:168px;height:168px;margin:0 auto 18px;border-radius:18px;overflow:hidden;
+    border:1px solid var(--dlg-line);background:#0d1411;
+    box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 46px var(--dlg-glow);
+    transition:border-color .45s ease, box-shadow .45s ease;
+  }
+  .del-art img,.del-art svg{width:100%;height:100%;display:block;object-fit:cover}
+  .del-kicker{font-size:10px;letter-spacing:.22em;color:var(--dlg1);font-weight:700;margin-bottom:8px}
+  .del-box h3{margin:0 0 8px;font-size:22px;font-weight:900;letter-spacing:-.02em;color:var(--text)}
+  .del-album{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:4px}
+  .del-album b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .del-album span{font-size:12px;color:var(--muted)}
+  .del-note{font-size:12px;line-height:1.7;color:var(--muted);margin:12px 0 20px;
+    padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--dlg-line)}
+  .del-actions{display:flex;gap:10px;justify-content:center}
+  .del-actions button{
+    flex:1;font:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;cursor:pointer;
+    border-radius:11px;padding:11px 14px;transition:.18s;
+  }
+  .del-cancel{border:1px solid var(--line);background:rgba(165,198,204,.05);color:var(--muted)}
+  .del-cancel:hover{color:var(--text);border-color:var(--line-strong)}
+  .del-confirm{
+    border:0;color:#0a1210;background:linear-gradient(100deg,var(--dlg1),var(--dlg2));
+    box-shadow:0 10px 28px var(--dlg-glow);
+  }
+  .del-confirm:hover{filter:brightness(1.1);transform:translateY(-1px)}
+
+  @media(max-width:1020px){
+    .hero{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .modal-box{grid-template-columns:1fr}
+    .modal-art{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center}
+    .modal-art .cover{width:190px;flex:none}
+    .modal-art .mini-stat{flex:1;border-bottom:0;border-top:1px solid var(--line)}
+  }
+  /* 我的榜单 / 所有人的榜单 */
+  .view-tabs{display:flex;gap:8px;margin:20px 0 0}
+  .view-tab{
+    border:1px solid var(--line);background:rgba(165,198,204,.04);color:var(--muted);
+    padding:10px 18px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;
+    font-family:inherit;transition:.2s;display:inline-flex;align-items:center;gap:8px;
+  }
+  .view-tab:hover{color:var(--text);border-color:var(--line-strong)}
+  .view-tab.active{color:var(--bg);background:var(--cyan);border-color:var(--cyan)}
+  .view-tab .tab-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+  .publish-bar{
+    margin:16px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);
+    background:linear-gradient(120deg,rgba(143,209,221,.07),rgba(217,166,121,.06));
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  }
+  .publish-bar .pb-label{font-size:12px;font-weight:700;color:var(--text);letter-spacing:.04em}
+  .publish-bar input{
+    background:rgba(13,20,17,.6);border:1px solid var(--line-strong);border-radius:9px;
+    color:var(--text);padding:9px 12px;font-size:13px;font-family:inherit;width:180px;outline:none;
+  }
+  .publish-bar input:focus{border-color:var(--cyan)}
+  .publish-bar .pb-status{font-size:11px;color:var(--muted);margin-left:auto}
+  .publish-bar .pb-status.ok{color:var(--cyan)}
+  .publish-bar .pb-status.err{color:#e4a08d}
+  .publish-bar button{border-radius:9px;padding:9px 14px;font-size:12px}
+  .community-head{margin:22px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .community-head .eyebrow{margin-bottom:8px}
+  .community-head h2{margin:0;font-size:28px;letter-spacing:-.02em}
+  .community-head p{margin:8px 0 0;font-size:12px;color:var(--muted);line-height:1.7}
+  .user-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+  .user-card{
+    border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;
+    background:var(--card);backdrop-filter:blur(14px);transition:.2s;display:flex;gap:14px;align-items:center;
+  }
+  .user-card:hover{border-color:rgba(143,209,221,.45);transform:translateY(-2px)}
+  .user-avatar{
+    width:48px;height:48px;border-radius:14px;flex:none;display:grid;place-items:center;
+    font-size:20px;font-weight:900;color:var(--bg);background:linear-gradient(135deg,var(--cyan),var(--magenta));
+  }
+  .user-card .u-name{font-size:16px;font-weight:800;color:var(--text)}
+  .user-card .u-meta{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.6}
+  .user-card .u-score{margin-left:auto;font-size:22px;font-weight:900;color:var(--cyan);white-space:nowrap}
+  .user-card .u-score small{font-size:10px;color:var(--dim);display:block;text-align:right;font-weight:600}
+  .owner-back{
+    border:1px solid var(--line);background:rgba(165,198,204,.05);color:var(--muted);
+    border-radius:9px;padding:7px 12px;font-size:12px;cursor:pointer;font-family:inherit;
+  }
+  .owner-back:hover{color:var(--text);border-color:var(--line-strong)}
+  .c-card-actions{display:flex;gap:8px;margin-top:10px}
+  .c-voters{font-size:10px;color:var(--dim);letter-spacing:.06em}
+  .c-empty{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}
+  .c-modal-note{font-size:11px;color:var(--muted);line-height:1.7;margin:8px 0 14px}
+  .c-raters{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+  .c-raters li{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;padding:6px 9px;border-radius:8px;background:rgba(165,198,204,.04)}
+  .c-raters li b{color:var(--text)}
+  @media(max-width:680px){
+    .wrap{padding:0 16px}
+    .grid{grid-template-columns:1fr;gap:16px}
+    .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+    .stat{padding:12px 10px}
+    .stat-val{font-size:20px}
+    .toolbar{padding:14px}
+    .search input{width:100%}
+    .tools{width:100%}
+    .search{flex:1}
+    .modal-art{flex-direction:column;align-items:stretch}
+    .modal-art .cover{width:100%}
+    .modal-info{padding:22px 20px}
+    .modal-info h2{font-size:24px}
+    .form-body{grid-template-columns:1fr;padding:18px 20px}
+    .form-head,.form-foot{padding-left:20px;padding-right:20px}
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="grain"></div>
+<div class="glow glow-a"></div><div class="glow glow-b"></div><div class="glow glow-c"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0d1411" stroke-width="2.4" stroke-linecap="round">
+          <path d="M3 12h3l2.5-6 4 12 2.5-6H21"/>
+        </svg>
+      </span>
+      <span class="brand-name">2026 TOP 10<span class="brand-sub">年度电子专辑评分榜</span></span>
+    </a>
+    <div class="topbar-right">
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="pill">已收录 <strong id="albumCount">0</strong> / 10</span>
+      <button class="btn-primary" id="addBtn">＋ 添加专辑</button>
+    </div>
+  </header>
+
+  <nav class="view-tabs" id="viewTabs" aria-label="视图切换">
+    <button type="button" class="view-tab active" data-view="my"><span class="tab-dot"></span>我的榜单</button>
+    <button type="button" class="view-tab" data-view="community"><span class="tab-dot"></span>所有人的榜单<span id="cCountBadge"></span></button>
+  </nav>
+
+  <div id="myView">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">ANNUAL RATING · 2026</div>
+      <h1>2026 年度<br>电子专辑 Top 10</h1>
+      <p>榜单内容由你决定：检索并添加 2026 年度电子专辑，逐首曲目按 Pitchfork 0.0–10.0 分制打分，专辑总分自动取曲目均分，排名实时联动。所有内容保存在本机浏览器，支持 JSON 导入导出。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-label">收录专辑</div><div class="stat-val" id="statAlbums">0<small>张</small></div></div>
+      <div class="stat"><div class="stat-label">已评专辑均分</div><div class="stat-val accent" id="avgScore">—</div></div>
+      <div class="stat"><div class="stat-label">已打分曲目</div><div class="stat-val" id="myVotes">0<small>首</small></div></div>
+    </div>
+  </section>
+
+  <div class="publish-bar" id="publishBar">
+    <span class="pb-label">发布到「所有人的榜单」</span>
+    <input id="pubUser" type="text" maxlength="24" placeholder="设定你的用户名 / 昵称">
+    <button type="button" class="btn-primary" id="pubBtn">保存并上传</button>
+    <button type="button" class="btn-ghost" id="pubUnlistBtn" hidden>下架我的榜单</button>
+    <span class="pb-status" id="pubStatus">设定昵称后上传，别人即可查看并为你的专辑打分</span>
+  </div>
+
+  <section class="toolbar" aria-label="筛选与排序">
+    <div class="chips" id="chips"></div>
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="搜索专辑 / 音乐人" aria-label="搜索专辑或音乐人">
+      </label>
+      <select id="sort" aria-label="排序方式">
+        <option value="score">按评分排序</option>
+        <option value="year">按发行年份</option>
+        <option value="trackcount">按曲目数</option>
+      </select>
+      <label class="toggle" id="ratedToggle"><input type="checkbox" id="onlyRated"> 只看已评</label>
+    </div>
+  </section>
+
+  <main class="grid" id="grid"></main>
+  <div class="empty" id="empty" hidden>
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </svg>
+    </div>
+    <b id="emptyTitle">榜单还是空的</b>
+    <p id="emptyDesc">点击「添加专辑」，搜索并录入你的 2026 年度电子乐 Top 10；也可以直接手工填写。</p>
+    <div class="empty-actions">
+      <button class="btn-primary" id="emptyAddBtn">＋ 添加第一张专辑</button>
+    </div>
+  </div>
+
+  <footer>
+    <span>评分规则：仿 Pitchfork / myPitchfork · 逐首曲目 0.0–10.0 打分（101 档），专辑总分 = 曲目均分 · 内容与评分保存在本机浏览器</span>
+    <div class="footer-actions">
+      <button class="btn-ghost" id="exportBtn">导出 JSON</button>
+      <button class="btn-ghost" id="importBtn">导入 JSON</button>
+      <button class="btn-ghost" id="clearBtn">清空榜单</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </footer>
+  </div>
+
+  <section id="communityView" hidden>
+    <div class="community-head">
+      <div>
+        <div class="eyebrow">COMMUNITY CHARTS · 2026</div>
+        <h2 id="cTitle">所有人的榜单</h2>
+        <p id="cDesc">每位听众设定一个用户名，把自己的 2026 年度电子专辑 Top 10 保存上传；别人可查看并逐首曲目打分，总分与评分人数实时汇总。</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="owner-back" id="cRefreshBtn">刷新榜单</button>
+        <button type="button" class="owner-back" id="cBackBtn" hidden>← 返回用户列表</button>
+      </div>
+    </div>
+    <div class="user-list" id="cUsers"></div>
+    <div class="grid" id="cGrid" hidden></div>
+    <div class="c-empty" id="cEmpty" hidden></div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    <div class="modal-art" id="modalArt"></div>
+    <div class="modal-info" id="modalInfo"></div>
+  </div>
+</div>
+
+<div class="modal" id="formModal" hidden>
+  <div class="modal-box form-box" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <button class="modal-close" id="formClose" aria-label="关闭">×</button>
+    <div class="form-head">
+      <h2 id="formTitle">添加专辑</h2>
+      <p>先按关键词和歌手检索正式发行，或直接手工填写下方信息。</p>
+    </div>
+    <div class="online-search">
+      <div class="os-title">在线检索正式专辑 / EP · Apple Music 曲库</div>
+      <div class="os-row">
+        <input id="osKeyword" type="text" placeholder="专辑关键词，如 choke enough">
+        <input id="osArtist" type="text" placeholder="歌手，如 oklou">
+        <button type="button" class="os-btn" id="osBtn">搜索</button>
+      </div>
+      <div class="os-results" id="osResults" hidden></div>
+      <div class="os-status" id="osStatus">输入关键词与歌手后点击搜索，选中结果即可自动填入名称、年份、流派、官方封面与曲目。</div>
+    </div>
+    <form id="albumForm">
+      <div class="form-body">
+        <div class="field"><label>专辑名称 <em>*</em></label><input name="title" required maxlength="80" placeholder="例如：Discovery"></div>
+        <div class="field"><label>音乐人 / 乐队 <em>*</em></label><input name="artist" required maxlength="80" placeholder="例如：Daft Punk"></div>
+        <div class="field"><label>发行年份</label><input name="year" type="number" min="1950" max="2100" value="2026"></div>
+        <div class="field"><label>流派 / 分类（用于筛选）</label><input name="category" maxlength="30" placeholder="例如：House、Ambient、IDM"></div>
+        <div class="field"><label>细分风格</label><input name="genre" maxlength="60" placeholder="例如：French House / Nu-Disco"></div>
+        <div class="field full"><label>标签（用逗号分隔）</label><input name="tags" maxlength="160" placeholder="例如：氛围, 合成器, 经典"></div>
+        <div class="field full">
+          <label>专辑简介</label>
+          <div class="note-import">
+            <button type="button" id="osNoteBtn">导入 Apple Music 编辑点评</button>
+            <span id="osNoteStatus">选中搜索结果后自动导入；再次点击可切换完整乐评节选</span>
+          </div>
+          <textarea name="desc" maxlength="500" placeholder="用一两句话介绍这张专辑..."></textarea>
+        </div>
+        <div class="field full"><label>入选理由</label><textarea name="why" maxlength="600" placeholder="它为什么值得进入这份 2026 年度 Top 10 榜单？"></textarea></div>
+        <div class="field full"><label>曲目列表（每行一首，用于逐首打分）</label><textarea name="tracks" maxlength="2000" placeholder="Track 1&#10;Track 2&#10;Track 3"></textarea></div>
+        <div class="field full">
+          <label>封面设置</label>
+          <div class="cover-choice" id="coverChoice">
+            <button type="button" data-mode="auto" class="active">自动生成封面</button>
+            <button type="button" data-mode="url">图片链接</button>
+            <button type="button" data-mode="upload">本地上传</button>
+          </div>
+        </div>
+        <div class="field full" id="coverUrlField" hidden><label>封面图片 URL</label><input name="coverUrl" type="url" placeholder="https://..."></div>
+        <div class="field full" id="coverUploadField" hidden><label>选择本地图片</label><input name="coverFile" type="file" accept="image/*"></div>
+        <div class="field full"><label>主题色（卡片霓虹强调色）</label><input name="accent" type="color" value="#8fd1dd"></div>
+        <div class="field full"><label>封面预览</label><div class="cover-preview" id="coverPreview">填写专辑名即可预览抽象封面</div></div>
+      </div>
+      <div class="form-foot">
+        <button type="button" class="btn-ghost" id="formCancel">取消</button>
+        <button type="submit" class="btn-primary" id="formSubmit">保存专辑</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="del-dialog" id="delDialog" hidden>
+  <div class="del-box" id="delBox" role="alertdialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="del-art" id="delArt"></div>
+    <div class="del-kicker">DELETE ALBUM</div>
+    <h3 id="delTitle">删除这张专辑？</h3>
+    <div class="del-album" id="delAlbum"></div>
+    <p class="del-note">曲目与评分记录会一并删除，此操作无法撤销。</p>
+    <div class="del-actions">
+      <button type="button" class="del-cancel" id="delCancel">取消</button>
+      <button type="button" class="del-confirm" id="delConfirm">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALBUMS_KEY = 'electronic_top9_albums_v2';
+const RATINGS_KEY = 'electronic_top9_ratings_v3';
+const VOTER_KEY = 'electronic_top9_voter_id_v3';
+
+// 一次性重置：清除旧版本浏览器中已录入的专辑与评分记录
+try{
+  const RESET_FLAG = 'electronic_top9_reset_done_20261230_v3';
+  if(!localStorage.getItem(RESET_FLAG)){
+    ['electronic_top9_albums_v1','electronic_top9_ratings_v1','electronic_top9_albums_v2','electronic_top9_ratings_v2',ALBUMS_KEY,RATINGS_KEY]
+      .forEach(k=>localStorage.removeItem(k));
+    localStorage.setItem(RESET_FLAG, '1');
+  }
+}catch(e){}
+const ART_TYPES = ['discovery','saw','tee','boc','untrue','mezzanine','oxygene','dgyoh','cross'];
+const ACCENTS = ['#8fd1dd','#d9a679','#a5c6cc','#c9976b','#7fb4c2','#e3b88e','#6fb5c4','#c9a68a','#9fd4dc'];
+
+function loadJSON(key, fallback){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' ? v : fallback; }
+  catch(e){ return fallback; }
+}
+let albums = loadJSON(ALBUMS_KEY, []);
+if(!Array.isArray(albums)) albums = [];
+let myRatings = loadJSON(RATINGS_KEY, {});
+// 兼容此前无评分者字段的真实评分记录，绝不补造人数
+for(const [rid, r] of Object.entries(myRatings)){
+  if(r && typeof r === 'object' && r.scores && (!Array.isArray(r.voters) || !r.voters.length)) markVoter(r);
+}
+let state = {category:'全部', query:'', sort:'score', onlyRated:false, modalId:null, editId:null, coverMode:'auto', uploadedCover:'', osCollectionId:'', descSource:'', descTranslated:false, autoDesc:''};
+let appleNote = null;
+
+function saveAlbums(){ try{ localStorage.setItem(ALBUMS_KEY, JSON.stringify(albums)); }catch(e){ alert('保存失败：本地存储空间不足，建议使用较小的封面图片。'); } }
+function saveRatings(){ try{ localStorage.setItem(RATINGS_KEY, JSON.stringify(myRatings)); }catch(e){} }
+function uid(){ return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function voterId(){
+  try{
+    let id = localStorage.getItem(VOTER_KEY);
+    if(!id){ id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); localStorage.setItem(VOTER_KEY, id); }
+    return id;
+  }catch(e){ return 'anonymous'; }
+}
+function hash(str){ let h=0; for(let i=0;i<str.length;i++) h=(h*31+str.charCodeAt(i))|0; return Math.abs(h); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function descSrcLabel(a){ return a.descSource==='apple' ? 'Apple Music 编辑点评' + (a.descTranslated ? '（中文译）' : '') : ''; }
+// --- Pitchfork 101-point scoring (myPitchfork style) ---
+const PF_TIERS = [
+  [9.1,'里程碑 · 即刻经典'], [8.6,'重磅宣言 · 时代之作'], [8.0,'年度必听'],
+  [7.6,'优秀 · 强烈推荐'], [7.0,'非常不错 · 值得一听'], [6.6,'不错 · 略有瑕疵'],
+  [6.0,'尚可 · 亮点与问题并存'], [5.6,'勉强及格'], [5.0,'不太行'], [4.0,'相当糟糕'], [0.0,'不推荐']
+];
+function tierOf(s){
+  if(s==null) return '尚未打分';
+  for(const [min,label] of PF_TIERS) if(s>=min) return label;
+  return '不推荐';
+}
+function fmtScore(s){ return s==null ? '—' : (s===10 ? '10' : s.toFixed(1)); }
+function totalTracks(a){ return (a.tracks && a.tracks.length) ? a.tracks.length : 1; }
+function ratingEntry(id){
+  const r = myRatings[id];
+  return (r && typeof r === 'object' && r.scores && typeof r.scores === 'object')
+    ? Object.assign({scores:{}, note:'', voters:[]}, r)
+    : {scores:{}, note:'', voters:[]};
+}
+// 仅统计真实产生过评分的评分者，不预置任何虚拟人数
+function markVoter(entry){
+  if(!Array.isArray(entry.voters)) entry.voters = [];
+  const id = voterId();
+  if(!entry.voters.includes(id)) entry.voters.push(id);
+  return entry;
+}
+function voterCount(a){
+  const r = myRatings[a.id];
+  if(!r || !r.scores || !Object.values(r.scores).some(v=>Number.isFinite(Number(v)))) return 0;
+  return Array.isArray(r.voters) ? r.voters.filter(v=>typeof v==='string' && v).length : 0;
+}
+function scoreOf(a){
+  const r = myRatings[a.id];
+  if(!r || !r.scores) return null;
+  const vals = Object.values(r.scores).map(Number).filter(v=>Number.isFinite(v) && v>=0 && v<=10);
+  if(!vals.length) return null;
+  return Number((vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1));
+}
+function ratedCount(a){
+  const r = myRatings[a.id];
+  if(!r || !r.scores) return 0;
+  return Object.values(r.scores).filter(v=>Number.isFinite(Number(v))).length;
+}
+// 支持 8.5、85 → 8.5、10 / 100 → 10.0、9 → 9.0
+function parseTrackScore(raw){
+  const t = String(raw == null ? '' : raw).replace(/[^\d.]/g, '');
+  if(!t) return null;
+  let v;
+  if(t.includes('.')) v = Number(t);
+  else {
+    const d = t.replace(/^0+/, '') || '0';
+    const n = Number(d);
+    v = (n > 10 && n <= 100) ? n/10 : n;
+  }
+  if(!Number.isFinite(v) || v < 0 || v > 10) return null;
+  return Number(v.toFixed(1));
+}
+// --- 删除弹窗：从专辑封面提取配色 ---
+function hexToRgb(hex){
+  let h = String(hex||'').replace('#','').trim();
+  if(h.length === 3) h = h.split('').map(c=>c+c).join('');
+  if(!/^[0-9a-f]{6}$/i.test(h)) return [143,209,221];
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgbOf(hex){ return hexToRgb(hex).join(','); }
+function hexOfRgb(r,g,b){
+  return '#' + [r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+}
+function rgbToHsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0, s=0; const l=(max+min)/2;
+  if(max !== min){
+    const d = max-min;
+    s = l > .5 ? d/(2-max-min) : d/(max+min);
+    if(max===r) h=((g-b)/d + (g<b?6:0));
+    else if(max===g) h=((b-r)/d + 2);
+    else h=((r-g)/d + 4);
+    h *= 60;
+  }
+  return {h, s, l};
+}
+function hslToHex(h,s,l){
+  h = ((h%360)+360)%360; s=Math.min(1,Math.max(0,s)); l=Math.min(1,Math.max(0,l));
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h/60)%2-1)), m=l-c/2;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;} else if(h<120){r=x;g=c;} else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;} else if(h<300){r=x;b=c;} else {r=c;b=x;}
+  return hexOfRgb((r+m)*255,(g+m)*255,(b+m)*255);
+}
+function paletteFromHex(hex){
+  const hsl = rgbToHsl(...hexToRgb(hex));
+  const s = Math.min(Math.max(hsl.s, .34), .82);
+  const l = Math.min(Math.max(hsl.l, .5), .7);
+  return {
+    main: hslToHex(hsl.h, s, l),
+    second: hslToHex(hsl.h + 30, Math.max(s*.9, .32), Math.min(l + .05, .76))
+  };
+}
+function paletteFromPixels(data){
+  const buckets = new Map();
+  const all = [];
+  for(let i=0;i<data.length;i+=4){
+    if(data[i+3] < 160) continue;
+    const r=data[i], g=data[i+1], b=data[i+2];
+    const {h,s,l} = rgbToHsl(r,g,b);
+    if(l < .08 || l > .94) continue;
+    all.push([r,g,b]);
+    if(s < .14 || l > .92) continue;
+    const key = Math.floor(h/20) + '-' + (l < .45 ? 0 : l < .72 ? 1 : 2);
+    let bk = buckets.get(key);
+    if(!bk){ bk = {n:0,r:0,g:0,b:0}; buckets.set(key, bk); }
+    bk.n++; bk.r+=r; bk.g+=g; bk.b+=b;
+  }
+  let list = [...buckets.values()].sort((a,b)=>b.n-a.n);
+  if(!list.length && all.length){
+    // 灰度或极暗封面：退回有效像素的平均色
+    const sum = all.reduce((s,p)=>[s[0]+p[0],s[1]+p[1],s[2]+p[2]],[0,0,0]);
+    const n = all.length;
+    return paletteFromHex(hexOfRgb(sum[0]/n, sum[1]/n, sum[2]/n));
+  }
+  if(!list.length) return null;
+  const top = list[0];
+  const mainHex = hexOfRgb(top.r/top.n, top.g/top.n, top.b/top.n);
+  const mainHsl = rgbToHsl(top.r/top.n, top.g/top.n, top.b/top.n);
+  let secondHex = '';
+  for(const bk of list.slice(1, 8)){
+    const hsl = rgbToHsl(bk.r/bk.n, bk.g/bk.n, bk.b/bk.n);
+    let dh = Math.abs(hsl.h - mainHsl.h); if(dh > 180) dh = 360 - dh;
+    if(dh >= 20 && dh <= 70){ secondHex = hexOfRgb(bk.r/bk.n, bk.g/bk.n, bk.b/bk.n); break; }
+  }
+  const base = paletteFromHex(mainHex);
+  return { main: base.main, second: secondHex ? paletteFromHex(secondHex).main : base.second };
+}
+function loadImageForPalette(src){
+  return new Promise(resolve=>{
+    const img = new Image();
+    let settled = false;
+    const done = v => { if(settled) return; settled = true; clearTimeout(timer); resolve(v); };
+    const timer = setTimeout(()=>done(null), 6000);
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>done(img);
+    img.onerror = ()=>done(null);
+    img.src = src;
+  });
+}
+async function coverPalette(a){
+  if(a.cover && /^(https?:|data:image\/)/i.test(a.cover)){
+    try{
+      const img = await loadImageForPalette(a.cover);
+      if(img && img.naturalWidth){
+        const c = document.createElement('canvas'); c.width = c.height = 48;
+        const ctx = c.getContext('2d', {willReadFrequently:true});
+        ctx.drawImage(img, 0, 0, 48, 48);
+        const pal = paletteFromPixels(ctx.getImageData(0,0,48,48).data);
+        if(pal && pal.main) return pal;
+      }
+    }catch(e){}
+  }
+  return paletteFromHex(a.accent || '#8fd1dd');
+}
+function applyDelPalette(pal){
+  const box = document.getElementById('delBox');
+  const main = pal && pal.main || '#8fd1dd';
+  const second = pal && pal.second || '#d9a679';
+  const hsl = rgbToHsl(...hexToRgb(main));
+  const s = Math.min(Math.max(hsl.s, .28), .8);
+  box.style.setProperty('--dlg1', main);
+  box.style.setProperty('--dlg2', second);
+  box.style.setProperty('--dlg-bg1', hslToHex(hsl.h, Math.min(s*.55, .42), .11));
+  box.style.setProperty('--dlg-bg2', hslToHex(hsl.h, Math.min(s*.5, .38), .055));
+  box.style.setProperty('--dlg-glow', `rgba(${rgbOf(main)},.30)`);
+  box.style.setProperty('--dlg-line', `rgba(${rgbOf(main)},.38)`);
+}
+let delToken = 0;
+function openDeleteDialog(a){
+  if(!a) return;
+  const dlg = document.getElementById('delDialog');
+  document.getElementById('delArt').innerHTML = coverHTML(a);
+  document.getElementById('delAlbum').innerHTML =
+    `<b>${esc(a.title)}</b><span>${esc(a.artist)}${a.year?' · '+esc(a.year):''}</span>`;
+  applyDelPalette(paletteFromHex(a.accent || '#8fd1dd'));
+  dlg.dataset.albumId = a.id;
+  dlg.hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('delCancel').focus();
+  const token = ++delToken;
+  coverPalette(a).then(pal=>{ if(token === delToken && !dlg.hidden) applyDelPalette(pal); });
+}
+function closeDeleteDialog(){
+  delToken++;
+  const dlg = document.getElementById('delDialog');
+  if(!dlg || dlg.hidden) return;
+  dlg.hidden = true;
+  dlg.removeAttribute('data-album-id');
+  document.body.style.overflow = '';
+}
+function confirmDeleteDialog(){
+  const dlg = document.getElementById('delDialog');
+  const id = dlg.dataset.albumId;
+  if(!id) return;
+  albums = albums.filter(x=>x.id!==id); delete myRatings[id];
+  saveAlbums(); saveRatings(); render();
+  closeDeleteDialog();
+}
+function coverHTML(a){
+  if(a.cover && /^(https?:|data:image\/|\/)/i.test(a.cover)){
+    return `<img src="${esc(a.cover)}" alt="${esc(a.title)} 封面" loading="lazy">`;
+  }
+  return artSVG(a);
+}
+
+function artSVG(a){
+  const p = 'g-' + String(a.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'');
+  const art = ART_TYPES.includes(a.artType) ? a.artType : ART_TYPES[hash(a.title||'x') % ART_TYPES.length];
+  const defs = `<defs>
+    <linearGradient id="mist-${p}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d1411"/><stop offset=".55" stop-color="#1d353c"/><stop offset="1" stop-color="#2b4e55"/></linearGradient>
+    <linearGradient id="win-${p}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9f9fa"/><stop offset=".55" stop-color="#a5c6cc"/><stop offset="1" stop-color="#558997"/></linearGradient>
+    <linearGradient id="skin-${p}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e6c49b"/><stop offset=".5" stop-color="#aa937e"/><stop offset="1" stop-color="#4a3c32"/></linearGradient>
+    <radialGradient id="cool-${p}" cx="50%" cy="50%" r="50%"><stop stop-color="#a5c6cc" stop-opacity=".8"/><stop offset="1" stop-color="#a5c6cc" stop-opacity="0"/></radialGradient>
+    <radialGradient id="warm-${p}" cx="50%" cy="50%" r="50%"><stop stop-color="#d9a679" stop-opacity=".72"/><stop offset="1" stop-color="#d9a679" stop-opacity="0"/></radialGradient>
+    <filter id="b-${p}"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="n-${p}"><feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.12"/></feComponentTransfer></filter>
+  </defs>`;
+  const grain = `<rect width="400" height="400" filter="url(#n-${p})" opacity=".9"/>`;
+  const base = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(a.title||'')} 抽象封面">${defs}`;
+  let s = '';
+  switch(art){
+    case 'discovery':
+      s = `<rect width="400" height="400" fill="url(#mist-${p})"/>
+      <rect x="34" y="42" width="216" height="204" rx="6" fill="url(#win-${p})" opacity=".86"/>
+      <g fill="#2b4e55" opacity=".75">${Array.from({length:9},(_,i)=>`<rect x="34" y="${58+i*21}" width="216" height="6"/>`).join('')}</g>
+      <g fill="#e9f9fa" opacity=".5">${Array.from({length:6},(_,i)=>`<circle cx="${56+i*34}" cy="140" r="3"/>`).join('')}</g>
+      <ellipse cx="298" cy="150" rx="120" ry="160" fill="url(#warm-${p})"/>
+      <path d="M238 0 C270 120 300 220 400 300 V400 H210 C250 290 260 160 238 0Z" fill="url(#skin-${p})" opacity=".88"/>
+      <path d="M0 310 Q200 286 400 316" fill="none" stroke="#e9f9fa" stroke-width="1" opacity=".45"/>
+      <path d="M0 326 Q200 302 400 332" fill="none" stroke="#d9a679" stroke-width="1" opacity=".5"/>
+      ${grain}`;
+      break;
+    case 'saw':
+      s = `<rect width="400" height="400" fill="#0d1411"/>
+      <g filter="url(#b-${p})">
+        <ellipse cx="135" cy="155" rx="130" ry="120" fill="url(#cool-${p})"/>
+        <ellipse cx="280" cy="250" rx="135" ry="125" fill="url(#warm-${p})"/>
+        <ellipse cx="210" cy="85" rx="90" ry="60" fill="#a5c6cc" opacity=".35"/>
+      </g>
+      <g fill="none" stroke="#e9f9fa" stroke-width="1" opacity=".18">
+        <circle cx="200" cy="200" r="68"/><circle cx="200" cy="200" r="118"/><circle cx="200" cy="200" r="168"/>
+      </g>
+      <path d="M0 290 Q200 250 400 290" fill="none" stroke="#a5c6cc" stroke-width="2" opacity=".4"/>
+      ${grain}`;
+      break;
+    case 'tee':
+      s = `<rect width="400" height="400" fill="url(#mist-${p})"/>
+      <g>${Array.from({length:13},(_,i)=>`<rect x="0" y="${i*30}" width="400" height="${i%2?8:16}" fill="#0d1411" opacity="${.35+(i%3)*.12}"/>`).join('')}</g>
+      <rect x="70" y="0" width="190" height="400" fill="url(#win-${p})" opacity=".22"/>
+      <ellipse cx="270" cy="190" rx="110" ry="150" fill="url(#warm-${p})"/>
+      <path d="M210 400 C208 300 240 250 268 232 C248 210 244 170 262 140 C282 108 330 112 344 146 C358 182 336 210 322 224 C360 246 392 296 400 400Z" fill="#0d1411" opacity=".9"/>
+      <path d="M262 140 C244 170 248 210 268 232" fill="none" stroke="#a5c6cc" stroke-width="2" opacity=".7"/>
+      ${grain}`;
+      break;
+    case 'boc':
+      s = `<rect width="400" height="400" fill="url(#skin-${p})" opacity=".85"/>
+      <rect width="400" height="400" fill="url(#mist-${p})" opacity=".35"/>
+      <ellipse cx="130" cy="120" rx="160" ry="110" fill="url(#cool-${p})"/>
+      <circle cx="265" cy="150" r="54" fill="#e9f9fa" opacity=".55" filter="url(#b-${p})"/>
+      <path d="M0 250 Q90 220 180 248 T400 238 V400 H0Z" fill="#2b4e55" opacity=".55"/>
+      <path d="M0 300 Q110 268 220 302 T400 290 V400 H0Z" fill="#1d353c" opacity=".85"/>
+      <path d="M0 350 Q140 322 260 348 T400 342 V400 H0Z" fill="#0d1411"/>
+      <g stroke="#a5c6cc" stroke-width="1" opacity=".22">${[275,295,315,335].map(y=>`<path d="M0 ${y} H400"/>`).join('')}</g>
+      ${grain}`;
+      break;
+    case 'untrue':
+      s = `<rect width="400" height="400" fill="url(#mist-${p})"/>
+      <rect x="40" y="36" width="180" height="220" fill="url(#win-${p})" opacity=".55"/>
+      <ellipse cx="275" cy="170" rx="120" ry="140" fill="url(#warm-${p})"/>
+      <g stroke="#e9f9fa" stroke-width="1" opacity=".22">
+        ${Array.from({length:38},(_,i)=>{const x=(i*43)%400,y=(i*61)%400;return `<path d="M${x} ${y} l-16 46"/>`}).join('')}
+      </g>
+      <path d="M0 320 H400 V400 H0Z" fill="#0d1411" opacity=".9"/>
+      <path d="M120 320 Q150 240 200 240 Q250 240 280 320Z" fill="#0d1411" opacity=".85"/>
+      <path d="M0 322 H400" stroke="#a5c6cc" stroke-width="1.5" opacity=".5"/>
+      ${grain}`;
+      break;
+    case 'mezzanine':
+      s = `<rect width="400" height="400" fill="#0d1411"/>
+      <ellipse cx="230" cy="170" rx="150" ry="150" fill="url(#cool-${p})" opacity=".8"/>
+      <ellipse cx="150" cy="290" rx="130" ry="110" fill="url(#warm-${p})" opacity=".6"/>
+      <path d="M120 400 C126 320 152 276 192 262 C172 232 168 186 188 150 C208 112 264 104 292 136 C318 166 310 218 288 240 C338 264 368 320 376 400Z" fill="url(#skin-${p})" opacity=".86"/>
+      <path d="M188 150 C168 186 172 232 192 262" fill="none" stroke="#e9f9fa" stroke-width="2" opacity=".65"/>
+      <g stroke="#a5c6cc" stroke-width="1" opacity=".18">${[80,160,240,320].map(x=>`<path d="M${x} 0 V400"/>`).join('')}</g>
+      ${grain}`;
+      break;
+    case 'oxygene':
+      s = `<rect width="400" height="400" fill="url(#mist-${p})"/>
+      <circle cx="185" cy="190" r="110" fill="url(#cool-${p})"/>
+      <circle cx="280" cy="270" r="90" fill="url(#warm-${p})" opacity=".65"/>
+      <g fill="none" stroke="#a5c6cc" opacity=".38">
+        <circle cx="185" cy="190" r="58" stroke-width="1.5"/><circle cx="185" cy="190" r="96" stroke-width="1.2"/>
+        <circle cx="185" cy="190" r="136" stroke-width="1"/><circle cx="185" cy="190" r="178" stroke-width=".8"/>
+      </g>
+      <circle cx="185" cy="190" r="34" fill="#e9f9fa" opacity=".55" filter="url(#b-${p})"/>
+      <path d="M0 300 Q100 264 200 300 T400 292" fill="none" stroke="#e9f9fa" stroke-width="1.5" opacity=".45"/>
+      <path d="M0 322 Q100 286 200 322 T400 314" fill="none" stroke="#d9a679" stroke-width="1" opacity=".45"/>
+      ${grain}`;
+      break;
+    case 'dgyoh':
+      s = `<rect width="400" height="400" fill="url(#mist-${p})"/>
+      <polygon points="0,0 260,0 400,260 400,400 140,400 0,140" fill="url(#win-${p})" opacity=".45"/>
+      <polygon points="220,0 400,0 400,180" fill="url(#warm-${p})" opacity=".95"/>
+      <g stroke="#e9f9fa" stroke-width="1" opacity=".22">${Array.from({length:18},(_,i)=>`<path d="M0 ${i*23} H400"/>`).join('')}</g>
+      <ellipse cx="200" cy="200" rx="90" ry="90" fill="url(#cool-${p})" opacity=".55" filter="url(#b-${p})"/>
+      <circle cx="200" cy="200" r="42" fill="none" stroke="#d9a679" stroke-width="2" opacity=".75"/>
+      ${grain}`;
+      break;
+    case 'cross':
+      s = `<rect width="400" height="400" fill="#0d1411"/>
+      <g stroke="#a5c6cc" stroke-width="1" opacity=".14">
+        ${[40,100,160,220,280,340].map(v=>`<path d="M${v} 0 V400"/><path d="M0 ${v} H400"/>`).join('')}
+      </g>
+      <ellipse cx="200" cy="200" rx="160" ry="160" fill="url(#cool-${p})" opacity=".5"/>
+      <rect x="168" y="40" width="64" height="320" fill="#e9f9fa" opacity=".45" filter="url(#b-${p})"/>
+      <rect x="40" y="168" width="320" height="64" fill="#d9a679" opacity=".45" filter="url(#b-${p})"/>
+      <rect x="178" y="46" width="44" height="308" fill="#e9f9fa" opacity=".75"/>
+      <rect x="46" y="178" width="308" height="44" fill="#d9a679" opacity=".72"/>
+      ${grain}`;
+      break;
+  }
+  return base + s + '</svg>';
+}
+
+function categories(){
+  const set = new Set();
+  albums.forEach(a=>{ const c=(a.category||a.genre||'').trim(); if(c) set.add(c); });
+  return ['全部', ...set];
+}
+function rankSort(x,y){
+  const sx = scoreOf(x), sy = scoreOf(y);
+  if(sx==null && sy==null) return 0;
+  if(sx==null) return 1;
+  if(sy==null) return -1;
+  if(sy !== sx) return sy - sx;
+  return ratedCount(y) - ratedCount(x);
+}
+function visibleAlbums(){
+  const q = state.query.trim().toLowerCase();
+  let list = albums.filter(a=>{
+    const cat = (a.category||a.genre||'全部').trim();
+    if(state.category !== '全部' && cat !== state.category) return false;
+    if(state.onlyRated && scoreOf(a) == null) return false;
+    if(q){
+      const hay = [a.title,a.artist,a.genre,a.category,(a.tags||[]).join(' ')].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  list.sort((x,y)=>{
+    if(state.sort==='year') return (Number(y.year)||0)-(Number(x.year)||0);
+    if(state.sort==='trackcount') return totalTracks(y)-totalTracks(x);
+    return rankSort(x,y);
+  });
+  return list;
+}
+function globalRank(id){
+  const sorted = albums.filter(a=>scoreOf(a)!=null).sort(rankSort);
+  const i = sorted.findIndex(a=>a.id===id);
+  return i < 0 ? null : i + 1;
+}
+
+function render(){
+  const cats = categories();
+  if(!cats.includes(state.category)) state.category = '全部';
+  document.getElementById('chips').innerHTML = cats.map(c=>`<button class="chip ${c===state.category?'active':''}" type="button" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+
+  const list = visibleAlbums();
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  empty.hidden = list.length > 0;
+  if(!list.length){
+    const noneAtAll = albums.length === 0;
+    document.getElementById('emptyTitle').textContent = noneAtAll ? '榜单还是空的' : '没有找到匹配的专辑';
+    document.getElementById('emptyDesc').textContent = noneAtAll
+      ? '点击「添加专辑」，搜索并录入你的 2026 年度电子乐 Top 10；也可以直接手工填写。'
+      : '换一个关键词或清除筛选条件试试。';
+    document.querySelector('.empty-actions').hidden = !noneAtAll;
+  }
+  grid.innerHTML = list.map(a=>{
+    const score = scoreOf(a), rank = globalRank(a.id);
+    const accent = a.accent || '#8fd1dd';
+    const done = ratedCount(a), total = totalTracks(a), vc = voterCount(a);
+    const pct = Math.round(done/total*100);
+    return `<article class="card ${score!=null?'rated':''}" style="--accent:${esc(accent)}">
+      <div class="card-top">
+        <div class="rank"><b>${rank==null?'—':'#'+String(rank).padStart(2,'0')}</b><span>RANK</span></div>
+        <div class="score-badge"><b>${fmtScore(score)}</b><small>/10</small><span>${vc} 人评分</span><span>${score==null?'待逐曲打分':done+'/'+total+' 首 · '+tierOf(score)}</span></div>
+        <div class="cover" data-open="${esc(a.id)}" title="查看与逐曲打分">${coverHTML(a)}</div>
+      </div>
+      <div class="card-body">
+        <div class="meta"><span class="genre">${esc(a.genre||a.category||'Electronic')}</span><span class="dot"></span><span>${esc(a.year||'—')}</span></div>
+        <h2 class="album-title" data-open="${esc(a.id)}">${esc(a.title)}</h2>
+        <div class="artist">${esc(a.artist)}</div>
+        ${a.desc?`<p class="desc">${esc(a.desc)}</p>`:''}
+        ${a.descSource==='apple'?`<span class="desc-src">${descSrcLabel(a)}</span>`:''}
+        ${(a.tags&&a.tags.length)?`<div class="tags">${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+        <div class="rate-block">
+          <div class="rate-head"><span>曲目打分进度</span><span class="my-score">${done} / ${total} 首${score!=null?' · 均分 '+fmtScore(score):''}</span></div>
+          <div class="rate-progress"><i style="width:${pct}%"></i></div>
+          <button class="detail-btn" data-open="${esc(a.id)}" style="width:100%">${score==null?'开始逐曲打分':'查看 / 修改曲目评分'} ↗</button>
+          <div class="manage-row">
+            <button class="mini-btn" data-edit="${esc(a.id)}">编辑内容</button>
+            <button class="mini-btn danger" data-delete="${esc(a.id)}">删除</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  document.getElementById('albumCount').textContent = albums.length;
+  document.getElementById('statAlbums').innerHTML = `${albums.length}<small>张</small>`;
+  const scores = albums.map(scoreOf).filter(s=>s!=null);
+  document.getElementById('avgScore').textContent = scores.length
+    ? fmtScore(Number((scores.reduce((s,n)=>s+n,0)/scores.length).toFixed(1))) : '—';
+  const counted = albums.reduce((n,a)=>n+ratedCount(a),0);
+  document.getElementById('myVotes').innerHTML = `${counted}<small>首</small>`;
+  document.getElementById('ratedToggle').classList.toggle('on', state.onlyRated);
+}
+
+function updatePFScore(){
+  const id = state.modalId, a = albums.find(x=>x.id===id); if(!a) return;
+  const s = scoreOf(a), done = ratedCount(a), total = totalTracks(a), rank = globalRank(id);
+  const box = document.getElementById('pfScore');
+  if(box){
+    box.innerHTML = `<div class="num">${fmtScore(s)}<small> / 10</small></div>
+      <div><div class="tier">${tierOf(s)}</div>
+      <div class="sub">${done} / ${total} 首已评${rank!=null?' · 当前排名 #'+String(rank).padStart(2,'0'):''}</div></div>`;
+  }
+  const sideRank = document.getElementById('pfSideRank');
+  if(sideRank) sideRank.textContent = rank==null ? '未入榜' : '#' + String(rank).padStart(2,'0');
+  const sideVoters = document.getElementById('pfSideVoters');
+  if(sideVoters) sideVoters.textContent = voterCount(a) + ' 人';
+}
+function setTrackScore(id, key, raw, row){
+  const entry = ratingEntry(id);
+  const v = parseTrackScore(raw);
+  if(v == null) delete entry.scores[key]; else entry.scores[key] = v;
+  if(!Object.keys(entry.scores).length) delete myRatings[id]; else myRatings[id] = markVoter(entry);
+  saveRatings(); render(); updatePFScore();
+  if(row) row.classList.toggle('scored', v != null);
+}
+
+function openModal(id){
+  const a = albums.find(x=>x.id===id); if(!a) return;
+  state.modalId = id;
+  const accent = a.accent||'#8fd1dd';
+  const entry = ratingEntry(id);
+  const tracks = (a.tracks && a.tracks.length) ? a.tracks : ['整张专辑（未拆分曲目）'];
+  const rows = tracks.map((t,i)=>{
+    const k = String(i+1).padStart(2,'0');
+    const v = entry.scores[k];
+    return `<div class="pf-row ${v!=null?'scored':''}">
+      <span class="no">${String(i+1).padStart(2,'0')}</span>
+      <span class="name" title="${esc(t)}">${esc(t)}</span>
+      <input type="text" inputmode="decimal" maxlength="5" data-pf-key="${k}"
+        value="${v!=null?fmtScore(v):''}" placeholder="—" aria-label="为 ${esc(t)} 打分">
+    </div>`;
+  }).join('');
+  const rank = globalRank(id);
+  const modal = document.getElementById('modal');
+  document.getElementById('modalBox').className = 'modal-box rate-box';
+  document.getElementById('modalArt').innerHTML =
+    `<div class="cover">${coverHTML(a)}</div>
+     <div>
+       <div class="mini-stat"><span>发行年份</span><b>${esc(a.year||'—')}</b></div>
+       <div class="mini-stat"><span>曲目总数</span><b>${totalTracks(a)} 首</b></div>
+       <div class="mini-stat"><span>真实评分人数</span><b id="pfSideVoters">${voterCount(a)} 人</b></div>
+       <div class="mini-stat"><span>当前排名</span><b id="pfSideRank">${rank==null?'未入榜':'#'+String(rank).padStart(2,'0')}</b></div>
+     </div>`;
+  document.getElementById('modalInfo').innerHTML =
+    `<div class="eyebrow" style="color:${esc(accent)}">${esc(a.genre||a.category||'Electronic')} · PITCHFORK SCALE</div>
+     <h2 id="modalTitle">${esc(a.title)}</h2>
+     <p class="artist">${esc(a.artist)} · ${esc(a.year||'—')}</p>
+     <div class="pf-score" id="pfScore" style="--accent:${esc(accent)}"></div>
+     ${a.desc?`<h3 class="section-title">专辑简介</h3><p class="txt">${esc(a.desc)}</p>${a.descSource==='apple'?`<span class="desc-src">${descSrcLabel(a)}</span>`:''}`:''}
+     ${a.why?`<h3 class="section-title">入选理由</h3><p class="txt">${esc(a.why)}</p>`:''}
+     <div class="pf-block">
+       <h3 class="section-title">逐首曲目打分 · 0.0–10.0</h3>
+       <p class="pf-scale">仿 myPitchfork：每首输入 0.0–10.0（如 8.5 或 85、10），清空即取消该曲评分；专辑总分自动取已评分曲目的均分，保留一位小数。</p>
+       <div class="pf-tracklist">${rows}</div>
+       <div class="pf-tools">
+         <span>批量给未评分曲目填分</span>
+         <input type="text" id="pfBatchInput" inputmode="decimal" placeholder="8.5" maxlength="5">
+         <button type="button" id="pfBatchBtn">应用</button>
+       </div>
+       <h3 class="section-title">短评（可选）</h3>
+       <textarea class="pf-note" id="pfNote" maxlength="500" placeholder="写一句你的听感…">${esc(entry.note||'')}</textarea>
+       <div class="pf-foot">
+         <span class="pf-status">已自动保存 · 专辑总分 = 曲目均分</span>
+         <button type="button" id="pfClearBtn">清除全部评分</button>
+       </div>
+     </div>`;
+  updatePFScore();
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){ document.getElementById('modal').hidden = true; state.modalId = null; document.body.style.overflow = ''; }
+
+// --- Album editor ---
+function setCoverMode(mode){
+  state.coverMode = mode;
+  document.querySelectorAll('#coverChoice button').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('coverUrlField').hidden = mode!=='url';
+  document.getElementById('coverUploadField').hidden = mode!=='upload';
+  previewCover();
+}
+function previewCover(){
+  const f = document.getElementById('albumForm');
+  const preview = document.getElementById('coverPreview');
+  if(state.coverMode==='upload' && state.uploadedCover){
+    preview.innerHTML = `<img src="${esc(state.uploadedCover)}" alt="封面预览">`;
+  }else if(state.coverMode==='url' && f.coverUrl.value.trim()){
+    preview.innerHTML = `<img src="${esc(f.coverUrl.value.trim())}" alt="封面预览" onerror="this.parentNode.textContent='图片链接无法加载'">`;
+  }else{
+    const demo = {id:'preview', title:f.title.value.trim()||'Untitled', artType:null};
+    preview.innerHTML = artSVG(demo);
+  }
+}
+function downscaleImage(file, cb){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const max = 720;
+      let w = img.width, h = img.height;
+      if(w>max || h>max){ const k = max/Math.max(w,h); w=Math.round(w*k); h=Math.round(h*k); }
+      const canvas = document.createElement('canvas'); canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      cb(canvas.toDataURL('image/jpeg', .82));
+    };
+    img.onerror = ()=>cb('');
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+const ITUNES_API = 'https://itunes.apple.com';
+let osResults = [], jsonpSeq = 0;
+function itunesJSONP(path){
+  return new Promise((resolve, reject)=>{
+    const cb = '__itunesCb' + (++jsonpSeq);
+    const s = document.createElement('script');
+    const timer = setTimeout(()=>done(new Error('timeout')), 12000);
+    function done(err, data){
+      clearTimeout(timer); delete window[cb]; if(s.parentNode) s.remove();
+      if(err) reject(err); else resolve(data);
+    }
+    window[cb] = data => done(null, data);
+    s.onerror = () => done(new Error('script error'));
+    const p = path.indexOf('/search?') === 0
+      ? path.replace(/entity=album(?!,)/, 'entity=album,song').replace(/limit=\d+/, 'limit=200')
+      : path;
+    s.src = `${ITUNES_API}${p}&callback=${cb}`;
+    document.head.appendChild(s);
+  });
+}
+function apiBases(){
+  if(location.protocol === 'http:' || location.protocol === 'https:') return ['', 'http://127.0.0.1:3000'];
+  return [(localStorage.getItem('top9_api_base') || 'http://127.0.0.1:3000').replace(/\/+$/, '')];
+}
+async function itunesGet(path){
+  // 优先走免费服务端代理（缓存 + 歌手加权排序），不可用时回退 JSONP 直连曲库
+  for(const base of apiBases()){
+    try{
+      const ctrl = new AbortController();
+      const timer = setTimeout(()=>ctrl.abort(), 9000);
+      const res = await fetch(base + '/api' + path, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if(data && typeof data.resultCount === 'number') return data;
+      throw new Error('bad payload');
+    }catch(e){ /* 尝试下一个地址 */ }
+  }
+  return itunesJSONP(path);
+}
+function osStatus(msg, cls){
+  const el = document.getElementById('osStatus');
+  el.textContent = msg;
+  el.className = 'os-status' + (cls ? ' ' + cls : '');
+}
+function norm(s){
+  return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+}
+function releaseType(r){
+  const n = r.collectionName || '';
+  const c = Number(r.trackCount) || 0;
+  if(r.collectionType === 'Single' || /\bSingle\b/i.test(n) || c <= 1) return '单曲';
+  if(/\bEP\b/i.test(n) || (c >= 2 && c <= 6)) return 'EP';
+  return '专辑';
+}
+// 从曲目结果聚合专辑，补齐 entity=album 索引漏收的正式发行
+function collectionsFromResults(rows){
+  const map = new Map();
+  for(const r of (rows||[])){
+    if(r.wrapperType === 'collection' && r.collectionId){
+      if(!map.has(r.collectionId)) map.set(r.collectionId, r);
+    } else if(r.wrapperType === 'track' && r.collectionId && r.collectionName && !map.has(r.collectionId)){
+      map.set(r.collectionId, {
+        wrapperType:'collection', collectionType:'Album',
+        collectionId:r.collectionId, collectionName:r.collectionName,
+        artistName:r.artistName, artworkUrl100:r.artworkUrl100,
+        releaseDate:r.releaseDate, primaryGenreName:r.primaryGenreName,
+        trackCount:r.trackCount, discCount:r.discCount,
+        collectionViewUrl:String(r.collectionViewUrl||'').split('?i=')[0]
+      });
+    }
+  }
+  return [...map.values()].filter(r=>r.collectionId && r.collectionName &&
+    ['Album','EP','Single','Compilation',undefined].includes(r.collectionType));
+}
+function matchScore(r, q, artist){
+  const title = norm(r.collectionName), who = norm(r.artistName);
+  const nq = norm(q), na = norm(artist);
+  let s = 0;
+  if(nq){
+    if(title === nq) s += 12;
+    else if(title.startsWith(nq)) s += 9;
+    else if(title.includes(nq)) s += 6;
+    else if(nq.split(' ').filter(w=>w.length>1).some(w=>title.includes(w))) s += 2;
+  }
+  if(na){
+    if(who === na) s += 7;
+    else if(who.includes(na) || na.includes(who)) s += 5;
+  }
+  if(nq && na && title.includes(nq) && (who.includes(na) || na.includes(who))) s += 8;
+  return s;
+}
+function artistRank(name, artist){
+  const who = norm(name), na = norm(artist);
+  if(!na) return 0; // 未指定歌手时，组顺序完全由组内最佳匹配度决定
+  if(who === na) return 30;
+  if(who.includes(na)) return 22;
+  if(na.includes(who)) return 16;
+  return 0;
+}
+// 按歌手分组连续排列：歌手组按匹配度优先，组内保持 专辑 → EP → 单曲
+function sortReleases(list, artist, kw){
+  const order = {'专辑':0, 'EP':1, '单曲':2};
+  const groups = new Map();
+  for(const r of list){
+    const key = norm(r.artistName) || String(r.artistName || '');
+    if(!groups.has(key)) groups.set(key, { name: r.artistName, rows: [] });
+    groups.get(key).rows.push(r);
+  }
+  const arr = [...groups.values()];
+  for(const g of arr){
+    g.rows.sort((x,y)=>{
+      const t = order[releaseType(x)] - order[releaseType(y)];
+      if(t) return t;
+      return matchScore(y, kw, artist) - matchScore(x, kw, artist);
+    });
+    g.rank = artistRank(g.name, artist);
+    g.best = Math.max(0, ...g.rows.map(r => matchScore(r, kw, artist)));
+  }
+  arr.sort((a,b)=> (b.rank - a.rank) || (b.best - a.best) || (b.rows.length - a.rows.length));
+  return arr.flatMap(g => g.rows);
+}
+function cover600(url){ return url ? url.replace(/100x100bb\.(jpg|png)$/i, '600x600bb.$1') : ''; }
+async function searchOnline(){
+  const kw = document.getElementById('osKeyword').value.trim();
+  const artist = document.getElementById('osArtist').value.trim();
+  if(!kw && !artist){ osStatus('请至少输入专辑关键词或歌手名。','err'); return; }
+  // 换关键词重新搜索：清空旧结果并把搜索栏重新置顶
+  const panel = document.getElementById('formModal').querySelector('.modal-box');
+  if(panel) panel.scrollTop = 0;
+  const box = document.getElementById('osResults');
+  box.hidden = true; box.innerHTML = ''; box.scrollTop = 0;
+  const btn = document.getElementById('osBtn');
+  btn.disabled = true; btn.textContent = '搜索中…';
+  osStatus('正在通过服务端接口检索 Apple Music 正式曲库…');
+  const params = new URLSearchParams({ q: kw, artist, entity: 'album', limit: '200' });
+  try{
+    const data = await itunesGet('/search?' + params.toString());
+    const seen = new Set();
+    const raw = collectionsFromResults(data.results).filter(r=>{
+      const k = norm(r.collectionName)+'|'+norm(r.artistName)+'|'+(r.trackCount||0);
+      if(seen.has(k)) return false;
+      seen.add(k); return true;
+    });
+    const list = sortReleases(raw, artist, kw);
+    if(!list.length){ osStatus('没有找到匹配结果，试试更短的关键词，或直接在下方手工填写。','err'); return; }
+    osResults = list;
+    const artistCounts = new Map();
+    for(const r of list){
+      const k = norm(r.artistName) || String(r.artistName || '');
+      artistCounts.set(k, (artistCounts.get(k)||0) + 1);
+    }
+    let lastArtist = '', lastType = '';
+    box.innerHTML = list.map((r,i)=>{
+      const t = releaseType(r);
+      const aKey = norm(r.artistName) || String(r.artistName || '');
+      const artistHeader = aKey !== lastArtist
+        ? `<div class="os-artist">${esc(r.artistName)}<span>${artistCounts.get(aKey)} 条</span></div>` : '';
+      lastArtist = aKey;
+      const group = (artistHeader || t !== lastType) ? `<div class="os-group">${t}</div>` : '';
+      lastType = t;
+      const badgeCls = t === 'EP' ? 'ep' : (t === '单曲' ? 'single' : '');
+      return artistHeader + group + `<button type="button" class="os-item" data-os="${i}">
+        <img src="${esc(cover600(r.artworkUrl100))}" alt="" loading="lazy">
+        <span class="t"><b>${esc(r.collectionName)}</b><span>${esc(r.artistName)} · ${esc((r.releaseDate||'').slice(0,4))} · ${r.trackCount||'?'} 首 · ${esc(r.primaryGenreName||'')}</span></span>
+        <span class="os-badge ${badgeCls}">${t}</span>
+      </button>`;
+    }).join('');
+    box.hidden = false;
+    box.scrollTop = 0;
+    if(panel) panel.scrollTop = 0;
+    const via = data._meta && data._meta.servedBy === 'top9-api' ? '服务端接口' : '直连曲库';
+    osStatus(`找到 ${list.length} 条正式发行，已按歌手分组连续排列（组内 专辑 → EP → 单曲，${via}），点击一条自动填入信息。`);
+  }catch(err){
+    osStatus('在线检索未成功（网络受限或接口暂不可用），仍可在下方手工填写。','err');
+  }finally{
+    btn.disabled = false; btn.textContent = '搜索';
+  }
+}
+async function applyOnlineResult(idx){
+  const r = osResults[idx]; if(!r) return;
+  const f = document.getElementById('albumForm');
+  const type = releaseType(r);
+  const year = (r.releaseDate||'').slice(0,4) || String(new Date().getFullYear());
+  f.title.value = r.collectionName || '';
+  f.artist.value = r.artistName || '';
+  f.year.value = year;
+  f.genre.value = r.primaryGenreName || 'Electronic';
+  f.category.value = r.primaryGenreName || 'Electronic';
+  f.tags.value = [r.primaryGenreName, type].filter(Boolean).join(', ');
+  state.osCollectionId = r.collectionId || '';
+  state.descSource = '';
+  state.descTranslated = false;
+  appleNote = null;
+  const prevDesc = f.desc.value.trim();
+  if(!prevDesc || prevDesc === state.autoDesc){
+    state.autoDesc = `${r.artistName} 于 ${year} 发行的${type}《${r.collectionName}》，曲库标注风格为 ${r.primaryGenreName||'Electronic'}，共 ${r.trackCount||'?'} 首曲目。`;
+    f.desc.value = state.autoDesc;
+  }else{
+    state.autoDesc = '';
+  }
+  f.coverUrl.value = cover600(r.artworkUrl100);
+  setCoverMode('url');
+  osStatus(`已填入《${r.collectionName}》的发行信息，正在读取曲目与 Apple Music 编辑点评…`,'ok');
+  let tracks = [];
+  try{
+    const data = await itunesGet(`/lookup?id=${r.collectionId}&entity=song&limit=60`);
+    tracks = (data.results || []).filter(x=>x.wrapperType==='track' && x.trackName)
+      .sort((a,b)=>(a.discNumber||1)-(b.discNumber||1) || (a.trackNumber||0)-(b.trackNumber||0));
+    if(tracks.length) f.tracks.value = tracks.slice(0,30).map(t=>t.trackName).join('\n');
+  }catch(err){}
+  await importAppleNote(true);
+  const noteTip = appleNote && appleNote.excerpt ? '、Apple Music 编辑点评' : '';
+  osStatus(`已导入《${r.collectionName}》的正式信息、官方封面${tracks.length?'、'+Math.min(tracks.length,30)+' 首曲目':''}${noteTip}，保存后即可逐首打分。`,'ok');
+}
+
+// 从 Apple Music 专辑评价页面拉取编辑点评（Editorial Notes）
+async function importAppleNote(auto){
+  const id = state.osCollectionId;
+  const f = document.getElementById('albumForm');
+  const st = document.getElementById('osNoteStatus');
+  const btn = document.getElementById('osNoteBtn');
+  if(!id){ if(!auto) st.textContent = '请先从上方搜索结果中选择一张正式发行。'; return; }
+  if(auto){
+    const cur = f.desc.value.trim();
+    if(cur && cur !== state.autoDesc){
+      st.textContent = '已保留你手写的简介，点击按钮可导入 Apple Music 中文编辑点评。';
+      return;
+    }
+  }
+  if(!appleNote){
+    btn.disabled = true; btn.textContent = '读取中…';
+    st.textContent = '正在读取 Apple Music 编辑点评并整理为中文…';
+    let data = null;
+    for(const base of apiBases()){
+      try{
+        const ctrl = new AbortController();
+        const timer = setTimeout(()=>ctrl.abort(), 25000);
+        const res = await fetch(base + '/api/editorial?id=' + encodeURIComponent(id), { signal: ctrl.signal });
+        clearTimeout(timer);
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        if(j && typeof j.excerpt === 'string'){ data = j; break; }
+      }catch(e){}
+    }
+    if(state.osCollectionId !== id) return; // 等待期间已切到其他发行，避免旧结果写进新表单
+    appleNote = data;
+    btn.disabled = false; btn.textContent = '导入 Apple Music 编辑点评';
+  }
+  const n = appleNote;
+  if(!n || !n.excerpt){
+    if(!auto) st.textContent = 'Apple Music 暂未收录这张专辑的编辑点评，简介可自行填写。';
+    return;
+  }
+  if(n.language === 'en' || !/[\u4e00-\u9fff]/.test(n.excerpt)){
+    st.textContent = '这张专辑的 Apple Music 点评暂未找到中文版本，已保留英文原文。';
+    const cur0 = f.desc.value.trim();
+    if(!auto || !cur0 || cur0 === state.autoDesc){
+      f.desc.value = n.excerpt;
+      state.descSource = 'apple';
+      state.descTranslated = false;
+    }
+    return;
+  }
+  const cur = f.desc.value.trim();
+  let text = n.excerpt, kind = n.short ? 'short' : 'long';
+  if(n.short && cur === n.short && n.longExcerpt){ text = n.longExcerpt; kind = 'long'; }
+  else if(n.longExcerpt && cur === n.longExcerpt && n.short){ text = n.short; kind = 'short'; }
+  f.desc.value = text;
+  state.descSource = 'apple';
+  state.descTranslated = !!n.translated;
+  const tip = kind === 'long' ? '已导入 Apple Music 完整乐评节选' : '已导入 Apple Music 编辑点评';
+  const zhTip = n.translated ? '（已转为简体中文）' : '';
+  st.textContent = tip + zhTip + (kind === 'long' ? ' · 再点一次切回简短评价' : ' · 再点一次可切换完整乐评节选');
+}
+
+// 此前导入的英文 Apple Music 点评，打开页面时自动刷新为中文
+async function refreshAppleDescs(){
+  const targets = albums.filter(a=>a.descSource==='apple' && a.desc && !/[\u4e00-\u9fff]/.test(a.desc));
+  if(!targets.length) return;
+  let changed = false;
+  for(const a of targets){
+    try{
+      let id = a.appleId || '';
+      if(!id){
+        const res = await fetch(apiBases()[0] + '/api/search?q=' + encodeURIComponent(a.title) + '&artist=' + encodeURIComponent(a.artist) + '&limit=10');
+        if(!res.ok) continue;
+        const s = await res.json();
+        const list = s.results || [];
+        const hit = list.find(x=>norm(x.collectionName)===norm(a.title) && norm(x.artistName).includes(norm(a.artist)))
+                 || list.find(x=>norm(x.collectionName)===norm(a.title)) || list[0];
+        if(!hit) continue;
+        id = hit.collectionId;
+      }
+      const r = await fetch(apiBases()[0] + '/api/editorial?id=' + encodeURIComponent(id));
+      if(!r.ok) continue;
+      const n = await r.json();
+      if(n && n.excerpt && /[\u4e00-\u9fff]/.test(n.excerpt)){
+        a.desc = n.excerpt;
+        a.appleId = String(id);
+        a.descTranslated = !!n.translated;
+        changed = true;
+        render();
+      }
+    }catch(e){}
+  }
+  if(changed) saveAlbums();
+}
+
+function openForm(id){
+  state.editId = id || null;
+  const a = id ? albums.find(x=>x.id===id) : null;
+  const f = document.getElementById('albumForm');
+  f.reset();
+  state.uploadedCover = a && a.cover && a.cover.startsWith('data:image/') ? a.cover : '';
+  document.getElementById('formTitle').textContent = a ? '编辑专辑' : '添加专辑';
+  document.getElementById('formSubmit').textContent = a ? '保存修改' : '保存专辑';
+  f.title.value = a?.title || '';
+  f.artist.value = a?.artist || '';
+  f.year.value = a?.year || new Date().getFullYear();
+  f.category.value = a?.category || '';
+  f.genre.value = a?.genre || '';
+  f.tags.value = (a?.tags||[]).join(', ');
+  f.desc.value = a?.desc || '';
+  state.descSource = a?.descSource === 'apple' ? 'apple' : '';
+  state.descTranslated = a?.descSource === 'apple' && a?.descTranslated === true;
+  state.osCollectionId = a?.appleId || '';
+  state.autoDesc = '';
+  appleNote = null;
+  document.getElementById('osNoteBtn').disabled = false;
+  document.getElementById('osNoteBtn').textContent = '导入 Apple Music 编辑点评';
+  document.getElementById('osNoteStatus').textContent = a?.descSource === 'apple'
+    ? '当前简介来自 Apple Music 编辑点评；可重新搜索后切换短评 / 完整乐评。'
+    : '选中搜索结果后自动导入；再次点击可切换完整乐评节选';
+  f.why.value = a?.why || '';
+  f.tracks.value = (a?.tracks||[]).join('\n');
+  f.accent.value = a?.accent || ACCENTS[albums.length % ACCENTS.length];
+  const mode = a ? (a.cover ? (/^https?:/i.test(a.cover)?'url':'upload') : 'auto') : 'auto';
+  f.coverUrl.value = mode==='url' ? a.cover : '';
+  setCoverMode(mode);
+  osResults = [];
+  document.getElementById('osKeyword').value = a ? a.title : '';
+  document.getElementById('osArtist').value = a ? a.artist : '';
+  document.getElementById('osResults').hidden = true;
+  document.getElementById('osResults').innerHTML = '';
+  osStatus('输入关键词与歌手后点击搜索，选中结果即可自动填入名称、年份、流派、官方封面与曲目。');
+  document.getElementById('formModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(()=>f.title.focus(), 50);
+}
+function closeForm(){ document.getElementById('formModal').hidden = true; state.editId = null; document.body.style.overflow = ''; }
+
+document.getElementById('osBtn').addEventListener('click', searchOnline);
+document.getElementById('osNoteBtn').addEventListener('click', ()=>importAppleNote(false));
+document.getElementById('osResults').addEventListener('click', e=>{
+  const b = e.target.closest('[data-os]');
+  if(b) applyOnlineResult(Number(b.dataset.os));
+});
+['osKeyword','osArtist'].forEach(id=>document.getElementById(id).addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ e.preventDefault(); searchOnline(); }
+}));
+
+document.getElementById('albumForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const f = e.target;
+  const title = f.title.value.trim(), artist = f.artist.value.trim();
+  if(!title || !artist) return;
+  let cover = '';
+  if(state.coverMode==='url') cover = f.coverUrl.value.trim();
+  if(state.coverMode==='upload') cover = state.uploadedCover;
+  const data = {
+    title, artist,
+    year: Number(f.year.value) || new Date().getFullYear(),
+    category: f.category.value.trim() || f.genre.value.trim() || 'Electronic',
+    genre: f.genre.value.trim() || f.category.value.trim() || 'Electronic',
+    tags: f.tags.value.split(/[,，]/).map(s=>s.trim()).filter(Boolean),
+    desc: f.desc.value.trim(), descSource: state.descSource,
+    descTranslated: state.descSource === 'apple' && state.descTranslated === true,
+    appleId: state.osCollectionId || '',
+    why: f.why.value.trim(),
+    tracks: f.tracks.value.split('\n').map(s=>s.trim()).filter(Boolean),
+    accent: f.accent.value || '#8fd1dd',
+    cover
+  };
+  if(state.editId){
+    const idx = albums.findIndex(a=>a.id===state.editId);
+    if(idx>=0) albums[idx] = {...albums[idx], ...data};
+  }else{
+    data.id = uid();
+    data.artType = ART_TYPES[hash(title) % ART_TYPES.length];
+    albums.push(data);
+  }
+  saveAlbums(); closeForm(); render();
+});
+
+document.getElementById('albumForm').addEventListener('input', e=>{
+  if(e.target.name==='title' || e.target.name==='coverUrl') previewCover();
+  if(e.target.name==='desc'){ state.descSource = ''; state.descTranslated = false; }
+});
+document.getElementById('albumForm').addEventListener('change', e=>{
+  if(e.target.name==='coverFile' && e.target.files[0]) downscaleImage(e.target.files[0], url=>{
+    state.uploadedCover = url; previewCover();
+  });
+});
+document.getElementById('coverChoice').addEventListener('click', e=>{
+  const b = e.target.closest('[data-mode]'); if(b) setCoverMode(b.dataset.mode);
+});
+
+// Events
+document.getElementById('addBtn').addEventListener('click', ()=>openForm(null));
+document.getElementById('emptyAddBtn').addEventListener('click', ()=>openForm(null));
+document.getElementById('formClose').addEventListener('click', closeForm);
+document.getElementById('formCancel').addEventListener('click', closeForm);
+document.getElementById('chips').addEventListener('click', e=>{
+  const b = e.target.closest('[data-cat]'); if(!b) return;
+  state.category = b.dataset.cat; render();
+});
+document.getElementById('search').addEventListener('input', e=>{ state.query=e.target.value; render(); });
+document.getElementById('sort').addEventListener('change', e=>{ state.sort=e.target.value; render(); });
+document.getElementById('onlyRated').addEventListener('change', e=>{ state.onlyRated=e.target.checked; render(); });
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+document.getElementById('formModal').addEventListener('click', e=>{ if(e.target.id==='formModal') closeForm(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){
+  if(!document.getElementById('delDialog').hidden){ closeDeleteDialog(); return; }
+  if(state.editId) closeForm(); else if(state.modalId) closeModal();
+} });
+document.getElementById('delCancel').addEventListener('click', closeDeleteDialog);
+document.getElementById('delConfirm').addEventListener('click', confirmDeleteDialog);
+document.getElementById('delDialog').addEventListener('click', e=>{
+  if(e.target.id === 'delDialog') closeDeleteDialog();
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify({albums, ratings:myRatings}, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'electronic-top9.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('importBtn').addEventListener('click', ()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const parsed = JSON.parse(reader.result);
+      const arr = Array.isArray(parsed) ? parsed : parsed.albums;
+      if(!Array.isArray(arr)) throw new Error('格式不正确');
+      albums = arr.map(x=>({
+        ...x, id: x.id || uid(),
+        title: String(x.title||'未命名'), artist: String(x.artist||'未知音乐人'),
+        tags: Array.isArray(x.tags)?x.tags:[], tracks: Array.isArray(x.tracks)?x.tracks:[]
+      }));
+      if(parsed.ratings && typeof parsed.ratings==='object'){
+        myRatings = {};
+        for(const [id, r] of Object.entries(parsed.ratings)){
+          if(typeof r === 'number') myRatings[id] = markVoter({scores:{'01': r}, note:'', voters:[]});
+          else if(r && typeof r === 'object' && r.scores){
+            const entry = Object.assign({scores:{}, note:'', voters:[]}, r);
+            if(!Array.isArray(entry.voters) || !entry.voters.length) markVoter(entry);
+            myRatings[id] = entry;
+          }
+        }
+      }
+      saveAlbums(); saveRatings(); render();
+      alert('已导入 ' + albums.length + ' 张专辑');
+    }catch(err){ alert('导入失败：请选择本页导出的 JSON 文件。'); }
+    e.target.value = '';
+  };
+  reader.readAsText(file);
+});
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  if(!albums.length) return;
+  if(confirm('确定清空全部专辑与评分吗？此操作不可撤销（建议先导出 JSON 备份）。')){
+    albums = []; myRatings = {}; saveAlbums(); saveRatings(); state.category='全部'; state.query='';
+    document.getElementById('search').value=''; render();
+  }
+});
+
+document.addEventListener('click', e=>{
+  if(e.target.id === 'pfBatchBtn'){
+    const id = state.modalId, a = albums.find(x=>x.id===id); if(!a) return;
+    const v = parseTrackScore(document.getElementById('pfBatchInput').value);
+    if(v == null){ alert('请输入 0.0–10.0 的有效分数，例如 8.5 或 85。'); return; }
+    const entry = ratingEntry(id), total = totalTracks(a);
+    for(let i=1;i<=total;i++){
+      const k = String(i).padStart(2,'0');
+      if(entry.scores[k] == null) entry.scores[k] = v;
+    }
+    myRatings[id] = markVoter(entry); saveRatings(); render(); openModal(id);
+    return;
+  }
+  if(e.target.id === 'pfClearBtn'){
+    const id = state.modalId;
+    if(confirm('确定清除这张专辑的全部曲目评分吗？')){
+      delete myRatings[id]; saveRatings(); render(); openModal(id);
+    }
+    return;
+  }
+  const edit = e.target.closest('[data-edit]');
+  if(edit){ openForm(edit.dataset.edit); return; }
+  const del = e.target.closest('[data-delete]');
+  if(del){
+    const a = albums.find(x=>x.id===del.dataset.delete);
+    if(a) openDeleteDialog(a);
+    return;
+  }
+  const opener = e.target.closest('[data-open]');
+  if(opener) openModal(opener.dataset.open);
+});
+document.addEventListener('input', e=>{
+  const t = e.target;
+  if(t.dataset && t.dataset.pfKey && state.modalId){
+    setTrackScore(state.modalId, t.dataset.pfKey, t.value, t.closest('.pf-row'));
+    return;
+  }
+  if(t.id === 'pfNote' && state.modalId){
+    const entry = ratingEntry(state.modalId);
+    entry.note = t.value;
+    myRatings[state.modalId] = entry;
+    saveRatings();
+  }
+});
+document.addEventListener('focusout', e=>{
+  const t = e.target;
+  if(t.dataset && t.dataset.pfKey){
+    const v = parseTrackScore(t.value);
+    t.value = v == null ? '' : fmtScore(v);
+  }
+});
+
+render();
+refreshAppleDescs();
+
+// --- Community: 我的榜单上传 + 所有人的榜单 ---
+const USER_KEY = 'electronic_top9_username_v3';
+let cUsers = [], cOwner = null, cView = 'my';
+let cModalState = { ownerId: null, albumId: null };
+let cSaveTimer = null;
+
+function cPubStatus(msg, cls){
+  const el = document.getElementById('pubStatus');
+  el.textContent = msg;
+  el.className = 'pb-status' + (cls ? ' ' + cls : '');
+}
+function apiPost(path, body){
+  return fetch(apiBases()[0] + path, {
+    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+  }).then(async r=>{
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+  });
+}
+function communityAlbumStat(owner, a){
+  const all = [], voters = new Set();
+  const own = owner.ratings && owner.ratings[a.id] && owner.ratings[a.id].scores;
+  let ownCnt = 0;
+  for(const v of Object.values(own || {})){
+    const n = Number(v);
+    if(Number.isFinite(n) && n >= 0 && n <= 10){ all.push(n); ownCnt++; }
+  }
+  if(ownCnt) voters.add(owner.id);
+  const pub = (owner.publicRatings && owner.publicRatings[a.id]) || {};
+  for(const [vid, rec] of Object.entries(pub)){
+    if(vid === owner.id) continue;
+    let cnt = 0;
+    for(const v of Object.values((rec && rec.scores) || {})){
+      const n = Number(v);
+      if(Number.isFinite(n) && n >= 0 && n <= 10){ all.push(n); cnt++; }
+    }
+    if(cnt) voters.add(vid);
+  }
+  return {
+    score: all.length ? Number((all.reduce((s,v)=>s+v,0)/all.length).toFixed(1)) : null,
+    voters: voters.size,
+    scoredTracks: all.length
+  };
+}
+async function publishMyChart(){
+  const inp = document.getElementById('pubUser');
+  const username = inp.value.trim();
+  if(!username){ cPubStatus('请先设定一个用户名 / 昵称','err'); inp.focus(); return; }
+  if(!albums.length){ cPubStatus('我的榜单还是空的，先添加专辑再上传','err'); return; }
+  localStorage.setItem(USER_KEY, username);
+  const btn = document.getElementById('pubBtn');
+  btn.disabled = true; btn.textContent = '上传中…';
+  cPubStatus('正在保存并上传…');
+  try{
+    const d = await apiPost('/api/community/publish', {
+      userId: voterId(), username, albums, ratings: myRatings
+    });
+    cPubStatus('已上传 · ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}) + '，别人可查看并打分','ok');
+    document.getElementById('pubUnlistBtn').hidden = false;
+    await loadCommunity(true);
+  }catch(e){
+    cPubStatus('上传失败：' + e.message + '（请确认本地服务已启动）','err');
+  }finally{
+    btn.disabled = false; btn.textContent = '保存并上传';
+  }
+}
+async function unlistMyChart(){
+  if(!confirm('确定把你的榜单从「所有人的榜单」下架吗？本机数据不会删除。')) return;
+  try{
+    await fetch(apiBases()[0] + '/api/community/publish?userId=' + encodeURIComponent(voterId()), {method:'DELETE'});
+    cPubStatus('已下架，本机榜单仍保留');
+    document.getElementById('pubUnlistBtn').hidden = true;
+    await loadCommunity(true);
+  }catch(e){ cPubStatus('下架失败：'+e.message,'err'); }
+}
+function switchView(v){
+  cView = v;
+  document.getElementById('myView').hidden = (v !== 'my');
+  document.getElementById('communityView').hidden = (v !== 'community');
+  document.querySelectorAll('.view-tab').forEach(b=>b.classList.toggle('active', b.dataset.view === v));
+  if(v === 'community') loadCommunity();
+}
+async function loadCommunity(silent){
+  const box = document.getElementById('cUsers');
+  if(!silent) box.innerHTML = '<div class="c-empty" style="grid-column:1/-1">正在加载所有人的榜单…</div>';
+  try{
+    const res = await fetch(apiBases()[0] + '/api/community', {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    cUsers = Array.isArray(d.users) ? d.users : [];
+    document.getElementById('cCountBadge').textContent = cUsers.length ? ' (' + cUsers.length + ')' : '';
+    if(cOwner){
+      const fresh = cUsers.find(u=>u.id === cOwner.id);
+      if(fresh) cOwner = fresh;
+    }
+    const mine = cUsers.find(u=>u.id === voterId());
+    document.getElementById('pubUnlistBtn').hidden = !mine;
+    if(!silent && mine && !document.getElementById('pubUser').value.trim()) document.getElementById('pubUser').value = mine.username;
+    renderCommunity();
+  }catch(e){
+    document.getElementById('cEmpty').hidden = false;
+    document.getElementById('cEmpty').textContent = '暂时无法读取公共榜单（' + e.message + '），请确认本地服务已启动。';
+    box.innerHTML = '';
+  }
+}
+function renderCommunity(){
+  const cEmpty = document.getElementById('cEmpty');
+  const cUsersBox = document.getElementById('cUsers');
+  const cGrid = document.getElementById('cGrid');
+  const back = document.getElementById('cBackBtn');
+  if(cOwner){
+    cUsersBox.hidden = true; cGrid.hidden = false; back.hidden = false;
+    document.getElementById('cTitle').textContent = cOwner.username + ' 的 2026 Top 10';
+    document.getElementById('cDesc').textContent = '来自「所有人的榜单」 · 点击任意专辑卡片，按 myPitchfork 逐首曲目 0.0–10.0 打分，总分与评分人数会实时汇总给所有人。';
+    cEmpty.hidden = true;
+    const list = cOwner.albums.slice().sort((x,y)=>{
+      const sx = communityAlbumStat(cOwner,x).score, sy = communityAlbumStat(cOwner,y).score;
+      return (sy==null?-1:sy) - (sx==null?-1:sx);
+    });
+    cGrid.innerHTML = list.map((a,i)=>{
+      const st = communityAlbumStat(cOwner,a), accent = a.accent || '#8fd1dd';
+      const mine = cOwner.publicRatings && cOwner.publicRatings[a.id] && cOwner.publicRatings[a.id][voterId()];
+      const myCnt = mine ? Object.keys(cleanLocalScores(mine.scores)).length : 0;
+      return `<article class="card" style="--accent:${esc(accent)}">
+        <div class="card-top">
+          <div class="rank"><b>#${String(i+1).padStart(2,'0')}</b><span>RANK</span></div>
+          <div class="score-badge"><b>${fmtScore(st.score)}</b><small>/10</small><span>${st.voters} 人评分</span><span>${st.scoredTracks} 首评分 · ${tierOf(st.score)}</span></div>
+          <div class="cover" data-copen="${esc(a.id)}" title="查看与逐曲打分">${coverHTML(a)}</div>
+        </div>
+        <div class="card-body">
+          <div class="meta"><span class="genre">${esc(a.genre||a.category||'Electronic')}</span><span class="dot"></span><span>${esc(a.year||'—')}</span></div>
+          <h2 class="album-title" data-copen="${esc(a.id)}">${esc(a.title)}</h2>
+          <div class="artist">${esc(a.artist)}</div>
+          ${a.desc?`<p class="desc">${esc(a.desc)}</p>`:''}
+          ${a.descSource==='apple'?`<span class="desc-src">${descSrcLabel(a)}</span>`:''}
+          <div class="rate-block">
+            <div class="rate-head"><span>大家的评分</span><span class="my-score">${st.voters} 人评分</span></div>
+            <div class="rate-progress"><i style="width:${Math.round(myCnt/Math.max(1,(a.tracks||[]).length)*100)}%"></i></div>
+            <button class="detail-btn" data-copen="${esc(a.id)}" style="width:100%">${myCnt?'修改我的逐曲打分':'逐曲打分'} ↗</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+    return;
+  }
+  cUsersBox.hidden = false; cGrid.hidden = true; back.hidden = true;
+  document.getElementById('cTitle').textContent = '所有人的榜单';
+  document.getElementById('cDesc').textContent = '每位听众设定一个用户名，把自己的 2026 年度电子专辑 Top 10 保存上传；别人可查看并逐首曲目打分，总分与评分人数实时汇总。';
+  if(!cUsers.length){
+    cUsersBox.innerHTML = ''; cEmpty.hidden = false;
+    cEmpty.textContent = '还没有人上传榜单。回到「我的榜单」，设定用户名并点击「保存并上传」，成为第一个发布者。';
+    return;
+  }
+  cEmpty.hidden = true;
+  cUsersBox.innerHTML = cUsers.map(u=>{
+    const st = u.stats || {};
+    const initial = (u.username || '?').trim().slice(0,1).toUpperCase();
+    return `<div class="user-card" data-cowner="${esc(u.id)}">
+      <div class="user-avatar">${esc(initial)}</div>
+      <div>
+        <div class="u-name">${esc(u.username)}${u.id===voterId()?' · 我':''}</div>
+        <div class="u-meta">${st.albumCount||0} 张专辑 · ${st.totalVoters||0} 位真实评分者<br>${esc(String(u.updatedAt||'').slice(0,10))}</div>
+      </div>
+      <div class="u-score">${st.avgScore==null?'—':fmtScore(st.avgScore)}<small>榜单均分</small></div>
+    </div>`;
+  }).join('');
+}
+function cleanLocalScores(scores){
+  const out = {};
+  for(const [k,v] of Object.entries(scores || {})){
+    const n = Number(v);
+    if(Number.isFinite(n) && n >= 0 && n <= 10) out[k] = n;
+  }
+  return out;
+}
+function ensureCModal(){
+  if(document.getElementById('cModal')) return;
+  const el = document.createElement('div');
+  el.className = 'modal'; el.id = 'cModal'; el.hidden = true;
+  el.innerHTML = `<div class="modal-box rate-box" role="dialog" aria-modal="true">
+    <button class="modal-close" id="cModalClose" aria-label="关闭">×</button>
+    <div class="modal-art" id="cModalArt"></div>
+    <div class="modal-info" id="cModalInfo"></div>
+  </div>`;
+  document.body.appendChild(el);
+}
+function closeCModal(){
+  const el = document.getElementById('cModal');
+  if(el) el.hidden = true;
+  cModalState = {ownerId:null, albumId:null};
+  document.body.style.overflow = '';
+}
+function openCommunityAlbum(ownerId, albumId){
+  const owner = cUsers.find(u=>u.id===ownerId) || cOwner;
+  const a = owner && owner.albums.find(x=>x.id===albumId);
+  if(!owner || !a) return;
+  ensureCModal();
+  cModalState = {ownerId, albumId};
+  const accent = a.accent || '#8fd1dd';
+  const tracks = (a.tracks && a.tracks.length) ? a.tracks : ['整张专辑（未拆分曲目）'];
+  const pub = (owner.publicRatings && owner.publicRatings[albumId]) || {};
+  const selfScore = voterId() === owner.id
+    ? (owner.ratings && owner.ratings[albumId] && owner.ratings[albumId].scores)
+    : (pub[voterId()] && pub[voterId()].scores);
+  const mine = cleanLocalScores(selfScore);
+  const rows = tracks.map((t,i)=>{
+    const k = String(i+1).padStart(2,'0');
+    const v = mine[k];
+    return `<div class="pf-row ${v!=null?'scored':''}">
+      <span class="no">${String(i+1).padStart(2,'0')}</span>
+      <span class="name" title="${esc(t)}">${esc(t)}</span>
+      <input type="text" inputmode="decimal" maxlength="5" data-cpf-key="${k}"
+        value="${v!=null?fmtScore(v):''}" placeholder="—" aria-label="为 ${esc(t)} 打分">
+    </div>`;
+  }).join('');
+  document.getElementById('cModalArt').innerHTML =
+    `<div class="cover">${coverHTML(a)}</div>
+     <div><div class="mini-stat"><span>榜单主人</span><b>${esc(owner.username)}</b></div>
+     <div class="mini-stat"><span>发行年份</span><b>${esc(a.year||'—')}</b></div>
+     <div class="mini-stat"><span>曲目总数</span><b>${tracks.length} 首</b></div>
+     <div class="mini-stat"><span>真实评分人数</span><b id="cSideVoters">0 人</b></div></div>`;
+  document.getElementById('cModalInfo').innerHTML =
+    `<div class="eyebrow" style="color:${esc(accent)}">${esc(a.genre||a.category||'Electronic')} · COMMUNITY RATING</div>
+     <h2 id="modalTitle">${esc(a.title)}</h2>
+     <p class="artist">${esc(a.artist)} · ${esc(a.year||'—')}</p>
+     <div class="pf-score" id="cPfScore" style="--accent:${esc(accent)}"></div>
+     <p class="c-modal-note">按 myPitchfork 逐首输入 0.0–10.0（如 8.5 或 85、10），清空即取消该曲评分；分数自动上传，汇总所有人的真实评分。</p>
+     <div class="pf-block">
+       <h3 class="section-title">逐首曲目打分 · 0.0–10.0</h3>
+       <div class="pf-tracklist">${rows}</div>
+       <h3 class="section-title">我的短评（可选）</h3>
+       <textarea class="pf-note" id="cpfNote" maxlength="500" placeholder="写一句你的听感…">${esc((pub[voterId()] && pub[voterId()].note) || '')}</textarea>
+       <div class="pf-foot">
+         <span class="pf-status">输入即自动保存并上传 · 你的署名：<b id="cMyName">${esc(localStorage.getItem(USER_KEY) || '匿名听众')}</b></span>
+         <button type="button" id="cpfClearBtn">清除我的评分</button>
+       </div>
+       <h3 class="section-title" style="margin-top:20px">大家的评分</h3>
+       <ul class="c-raters" id="cRaters"></ul>
+     </div>`;
+  updateCScoreboard();
+  document.getElementById('cModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function updateCScoreboard(){
+  const owner = cUsers.find(u=>u.id===cModalState.ownerId) || cOwner;
+  const a = owner && owner.albums.find(x=>x.id===cModalState.albumId);
+  if(!owner || !a) return;
+  const st = communityAlbumStat(owner, a);
+  const box = document.getElementById('cPfScore');
+  if(box){
+    box.innerHTML = `<div class="num">${fmtScore(st.score)}<small> / 10</small></div>
+      <div><div class="tier">${tierOf(st.score)}</div>
+      <div class="sub">${st.voters} 人评分 · ${st.scoredTracks} 首曲目已评</div></div>`;
+  }
+  const side = document.getElementById('cSideVoters');
+  if(side) side.textContent = st.voters + ' 人';
+  const list = document.getElementById('cRaters');
+  if(list){
+    const pub = (owner.publicRatings && owner.publicRatings[a.id]) || {};
+    const own = owner.ratings && owner.ratings[a.id] && owner.ratings[a.id].scores;
+    const items = [];
+    if(own && Object.keys(cleanLocalScores(own)).length){
+      const vals = Object.values(cleanLocalScores(own));
+      items.push({name: owner.username + (owner.id===voterId() ? '（榜单作者 · 我）' : '（榜单作者）'), score: fmtScore(Number((vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1)))});
+    }
+    for(const [vid, rec] of Object.entries(pub)){
+      if(vid === owner.id) continue;
+      const s = cleanLocalScores(rec && rec.scores);
+      if(!Object.keys(s).length) continue;
+      const vals = Object.values(s);
+      items.push({name: (rec.voterName||'匿名听众') + (vid===voterId()?'（我）':''), score: fmtScore(Number((vals.reduce((s,v)=>s+v,0)/vals.length).toFixed(1))), mine: vid===voterId()});
+    }
+    list.innerHTML = items.length ? items.map(x=>`<li><span>${esc(x.name)}</span><b>${esc(x.score)} / 10</b></li>`).join('') : '<li><span>还没有人打分，来评第一首吧</span><b>—</b></li>';
+  }
+}
+async function submitCommunityScore(){
+  const {ownerId, albumId} = cModalState;
+  if(!ownerId || !albumId) return;
+  const scores = {};
+  document.querySelectorAll('#cModal [data-cpf-key]').forEach(inp=>{
+    const v = parseTrackScore(inp.value);
+    if(v != null) scores[inp.dataset.cpfKey] = v;
+  });
+  const noteEl = document.getElementById('cpfNote');
+  try{
+    const d = await apiPost('/api/community/rate', {
+      ownerId, albumId, voterId: voterId(),
+      voterName: localStorage.getItem(USER_KEY) || '匿名听众',
+      scores, note: noteEl ? noteEl.value : ''
+    });
+    if(d && d.user){
+      cUsers = cUsers.map(u=>u.id === d.user.id ? d.user : u);
+      if(cOwner && cOwner.id === d.user.id) cOwner = d.user;
+      updateCScoreboard();
+      if(cView === 'community') renderCommunity();
+    }
+  }catch(e){
+    const st = document.querySelector('#cModal .pf-status');
+    if(st) st.textContent = '保存失败：' + e.message;
+  }
+}
+function scheduleCommunityScore(){
+  clearTimeout(cSaveTimer);
+  cSaveTimer = setTimeout(submitCommunityScore, 280);
+}
+
+document.getElementById('viewTabs').addEventListener('click', e=>{
+  const b = e.target.closest('.view-tab');
+  if(b) switchView(b.dataset.view);
+});
+document.getElementById('pubBtn').addEventListener('click', publishMyChart);
+document.getElementById('pubUnlistBtn').addEventListener('click', unlistMyChart);
+document.getElementById('cRefreshBtn').addEventListener('click', ()=>loadCommunity());
+document.getElementById('cBackBtn').addEventListener('click', ()=>{ cOwner = null; renderCommunity(); });
+document.addEventListener('click', e=>{
+  if(e.target.id === 'cModalClose'){ closeCModal(); return; }
+  if(e.target.id === 'cpfClearBtn'){
+    document.querySelectorAll('#cModal [data-cpf-key]').forEach(i=>i.value='');
+    const n = document.getElementById('cpfNote'); if(n) n.value='';
+    submitCommunityScore(); return;
+  }
+  const ownerCard = e.target.closest('[data-cowner]');
+  if(ownerCard){
+    cOwner = cUsers.find(u=>u.id === ownerCard.dataset.cowner) || null;
+    renderCommunity(); return;
+  }
+  const co = e.target.closest('[data-copen]');
+  if(co) openCommunityAlbum(cOwner ? cOwner.id : cModalState.ownerId, co.dataset.copen);
+});
+document.addEventListener('input', e=>{
+  if(e.target.dataset && e.target.dataset.cpfKey){ scheduleCommunityScore(); return; }
+  if(e.target.id === 'cpfNote'){ scheduleCommunityScore(); return; }
+  if(e.target.id === 'pubUser') localStorage.setItem(USER_KEY, e.target.value.trim());
+});
+(function initCommunity(){
+  const saved = localStorage.getItem(USER_KEY) || '';
+  document.getElementById('pubUser').value = saved;
+  if(saved) cPubStatus('上次发布的用户名：' + saved);
+})();
+
+</script>
+</body>
+</html>

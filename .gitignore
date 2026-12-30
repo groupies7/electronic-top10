@@ -1,0 +1,6 @@
+.workbuddy/
+.tmp_*
+*.genie
+*.miora
+searched-images/
+node_modules/

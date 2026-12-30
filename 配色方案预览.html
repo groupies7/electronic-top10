@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>电子专辑评分榜 · 配色方案预览</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9eaf0;color:#1c1f2b;font-family:"PingFang SC","Microsoft YaHei",sans-serif;padding:36px 40px 48px}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:26px}
+  .page-head h1{margin:0;font-size:26px;letter-spacing:-.02em}
+  .page-head p{margin:6px 0 0;font-size:13px;color:#666b7d}
+  .tag{font-size:11px;color:#4a5064;border:1px solid #c8cbd7;border-radius:999px;padding:6px 12px}
+  .schemes{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .scheme{border-radius:18px;overflow:hidden;border:1px solid #cfd2de;background:var(--bg);color:var(--text)}
+  .scheme-head{padding:16px 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+  .scheme-head h2{margin:0;font-size:15px;font-weight:700}
+  .scheme-head p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+  .swatches{display:flex;gap:6px}
+  .sw{width:22px;height:22px;border-radius:6px;border:1px solid rgba(128,128,128,.35)}
+  .stage{padding:18px 20px 22px;display:flex;gap:14px;align-items:stretch}
+  .mini-card{
+    width:252px;flex:none;border-radius:15px;border:1px solid var(--line);background:var(--card);
+    padding:12px;position:relative;overflow:hidden;
+  }
+  .mini-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--accent);opacity:.85}
+  .cover{
+    height:124px;border-radius:10px;overflow:hidden;position:relative;
+    background:var(--cover-bg);border:1px solid var(--line);
+  }
+  .cover .ring{position:absolute;border:1.5px solid var(--accent2);border-radius:50%;opacity:.45}
+  .cover .r1{width:130px;height:130px;left:46px;top:-3px}
+  .cover .r2{width:96px;height:96px;left:63px;top:14px}
+  .cover .orb{position:absolute;width:58px;height:58px;left:82px;top:33px;border-radius:50%;
+    background:var(--accent);opacity:.9}
+  .cover .orb::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;
+    background:var(--cover-bg);left:8px;top:8px;opacity:.35}
+  .cover .line{position:absolute;left:0;right:0;bottom:22px;height:1px;background:var(--accent2);opacity:.6}
+  .rank{position:absolute;top:20px;left:20px;background:var(--badge);border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-size:12px;font-weight:800;color:var(--accent)}
+  .score{position:absolute;top:20px;right:20px;background:var(--badge);border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-size:12px;font-weight:800;color:var(--text)}
+  .info{padding:12px 2px 2px}
+  .genre{font-size:10px;color:var(--accent);font-weight:700;letter-spacing:.06em}
+  .title{font-size:15px;font-weight:800;margin:5px 0 2px}
+  .artist{font-size:11px;color:var(--muted);margin-bottom:10px}
+  .desc{font-size:10px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+  .rate{border-top:1px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center}
+  .stars{font-size:13px;color:var(--gold);letter-spacing:2px}
+  .stars span{color:var(--dim)}
+  .cta{font-size:10px;padding:4px 8px;border-radius:7px;background:var(--chip);color:var(--accent);border:1px solid var(--line)}
+  .side{flex:1;display:flex;flex-direction:column;gap:10px}
+  .side-row{border-radius:11px;border:1px solid var(--line);background:var(--card);padding:10px 12px}
+  .side-row .k{font-size:10px;color:var(--muted);letter-spacing:.08em;margin-bottom:7px}
+  .bar{display:flex;gap:5px}
+  .b{height:8px;border-radius:4px;flex:1}
+  .chip-line{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:10px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .chip.active{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
+  .hero-line{font-size:16px;font-weight:800;line-height:1.3}
+  .hero-line em{font-style:normal;color:var(--accent)}
+  .stat-row{display:flex;gap:8px;margin-top:8px}
+  .stat{flex:1;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:8px 10px}
+  .stat b{display:block;font-size:15px;color:var(--accent)}
+  .stat i{font-size:9px;color:var(--muted);font-style:normal}
+  .s1{--bg:#07080f;--card:#131524;--line:rgba(255,255,255,.10);--text:#f4f5fb;--muted:#9aa0b8;--dim:#3b3f57;--accent:#4de8ff;--accent2:#ff4fd8;--gold:#ffd166;--badge:rgba(7,8,15,.8);--chip:rgba(255,255,255,.05);--cover-bg:#0d1130;--on-accent:#07080f}
+  .s2{--bg:#14100c;--card:#221b15;--line:rgba(245,230,200,.13);--text:#f7ebd8;--muted:#b7a48b;--dim:#574b3d;--accent:#f2a65a;--accent2:#d95d39;--gold:#f7c873;--badge:rgba(20,16,12,.85);--chip:rgba(245,230,200,.06);--cover-bg:#2b1e16;--on-accent:#14100c}
+  .s3{--bg:#050e16;--card:#0c1d2a;--line:rgba(180,230,255,.12);--text:#e6f4ff;--muted:#8fb2c9;--dim:#36566b;--accent:#5bd6ff;--accent2:#3fe0b0;--gold:#a9f0d8;--badge:rgba(5,14,22,.85);--chip:rgba(180,230,255,.06);--cover-bg:#071c2b;--on-accent:#050e16}
+  .s4{--bg:#08090a;--card:#15171a;--line:rgba(200,255,61,.18);--text:#f2f5ee;--muted:#9aa493;--dim:#3e4638;--accent:#c8ff3d;--accent2:#a855ff;--gold:#c8ff3d;--badge:rgba(8,9,10,.88);--chip:rgba(200,255,61,.07);--cover-bg:#111421;--on-accent:#08090a}
+  .s5{--bg:#120a10;--card:#21131c;--line:rgba(247,217,183,.14);--text:#fbeff2;--muted:#c09aa9;--dim:#5d3e4e;--accent:#f4a6a6;--accent2:#c94b6a;--gold:#f7d9b7;--badge:rgba(18,10,16,.85);--chip:rgba(247,217,183,.06);--cover-bg:#2a1422;--on-accent:#120a10}
+  .s6{--bg:#f3f1ec;--card:#ffffff;--line:rgba(22,24,29,.12);--text:#16181d;--muted:#6b6f7c;--dim:#c8cbd4;--accent:#2f5bff;--accent2:#ff6b4a;--gold:#2f5bff;--badge:rgba(255,255,255,.9);--chip:rgba(22,24,29,.04);--cover-bg:#e9ecfb;--on-accent:#ffffff}
+</style>
+</head>
+<body>
+<div class="page-head">
+  <div><h1>Electronic Top 9 · 配色方案预览</h1><p>同一套卡片版式在 6 套配色下的实际效果对比</p></div>
+  <span class="tag">从左到右：方案名 / 色板 · 卡片 · 页面元素</span>
+</div>
+<div class="schemes" id="schemes"></div>
+<script>
+const data=[
+  {cls:'s1',name:'01 赛博霓虹',sub:'当前方案 · 深空黑 + 青紫品红',sw:['#07080f','#131524','#4de8ff','#9b6bff','#ff4fd8']},
+  {cls:'s2',name:'02 模拟磁带',sub:'深棕黑 + 琥珀橙 + 奶油白',sw:['#14100c','#221b15','#f2a65a','#d95d39','#f7ebd8']},
+  {cls:'s3',name:'03 深海声呐',sub:'深海蓝黑 + 冰蓝 + 薄荷绿',sw:['#050e16','#0c1d2a','#5bd6ff','#3fe0b0','#e6f4ff']},
+  {cls:'s4',name:'04 酸性脉冲',sub:'极黑 + 荧光黄绿 + 电紫',sw:['#08090a','#15171a','#c8ff3d','#a855ff','#f2f5ee']},
+  {cls:'s5',name:'05 黑胶玫瑰',sub:'暗酒红黑 + 玫瑰金 + 香槟',sw:['#120a10','#21131c','#f4a6a6','#c94b6a','#f7d9b7']},
+  {cls:'s6',name:'06 白昼画廊',sub:'米白 + 墨黑 + 电光蓝（浅色）',sw:['#f3f1ec','#ffffff','#2f5bff','#ff6b4a','#16181d']}
+];
+document.getElementById('schemes').innerHTML = data.map(d=>`
+<section class="scheme ${d.cls}">
+  <div class="scheme-head">
+    <div><h2>${d.name}</h2><p>${d.sub}</p></div>
+    <div class="swatches">${d.sw.map(c=>`<span class="sw" style="background:${c}" title="${c}"></span>`).join('')}</div>
+  </div>
+  <div class="stage">
+    <div class="mini-card">
+      <div class="cover">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="orb"></span><span class="line"></span>
+        <span class="rank">#01</span><span class="score">9.60</span>
+      </div>
+      <div class="info">
+        <div class="genre">FRENCH HOUSE · 2001</div>
+        <div class="title">Discovery</div>
+        <div class="artist">Daft Punk</div>
+        <div class="desc">把迪斯科采样、声码器与未来感编曲熔于一炉，定义千禧年后的电子舞曲审美。</div>
+        <div class="rate"><div class="stars">★★★★★<span>☆</span></div><span class="cta">详情 ↗</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="side-row"><div class="k">页头标题</div><div class="hero-line">电子音乐<br><em>九张必听专辑</em></div></div>
+      <div class="side-row"><div class="k">分类筛选</div><div class="chip-line"><span class="chip active">全部</span><span class="chip">House</span><span class="chip">Ambient</span><span class="chip">IDM</span></div></div>
+      <div class="side-row"><div class="k">数据概览</div><div class="stat-row"><div class="stat"><b>9</b><i>收录专辑</i></div><div class="stat"><b>9.20</b><i>当前均分</i></div></div></div>
+      <div class="side-row"><div class="k">评分按钮 / 强调色</div><div class="bar"><span class="b" style="background:var(--accent)"></span><span class="b" style="background:var(--accent2)"></span><span class="b" style="background:var(--gold)"></span><span class="b" style="background:var(--dim)"></span></div></div>
+    </div>
+  </div>
+</section>`).join('');
+</script>
+</body>
+</html>
