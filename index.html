@@ -455,6 +455,20 @@ var _hmt = _hmt || [];
   .view-tab:hover{color:var(--text);border-color:var(--line-strong)}
   .view-tab.active{color:var(--bg);background:var(--cyan);border-color:var(--cyan)}
   .view-tab .tab-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+  /* 右下角固定入口：随时点进「所有人的榜单」 */
+  .jump-community{
+    position:fixed;right:22px;bottom:22px;z-index:40;display:inline-flex;align-items:center;gap:8px;
+    padding:12px 18px;border-radius:999px;border:1px solid rgba(143,209,221,.45);
+    background:linear-gradient(135deg,rgba(43,78,85,.94),rgba(13,20,17,.95));
+    color:var(--text);font:700 13px/1 inherit;letter-spacing:.02em;cursor:pointer;
+    box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    transition:transform .2s,border-color .2s,color .2s;
+  }
+  .jump-community:hover{transform:translateY(-2px);border-color:var(--cyan);color:var(--cyan)}
+  .jump-community .jc-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px rgba(143,209,221,.18);animation:jcPulse 2.2s ease-in-out infinite}
+  .jump-community b{font-weight:700;color:var(--cyan)}
+  @keyframes jcPulse{50%{box-shadow:0 0 0 7px rgba(143,209,221,.05)}}
+  @media(max-width:640px){.jump-community{right:12px;bottom:14px;padding:11px 14px;font-size:12px}}
   .publish-bar{
     margin:16px 0 0;padding:14px 18px;border-radius:14px;border:1px solid var(--line);
     background:linear-gradient(120deg,rgba(143,209,221,.07),rgba(217,166,121,.06));
@@ -694,6 +708,7 @@ var _hmt = _hmt || [];
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button type="button" class="owner-back" id="cRefreshBtn">刷新榜单</button>
+        <button type="button" class="owner-back" id="cShareBtn" hidden>复制榜单链接</button>
         <button type="button" class="owner-back" id="cBackBtn" hidden>← 返回用户列表</button>
       </div>
     </div>
@@ -719,6 +734,10 @@ var _hmt = _hmt || [];
     <div class="c-empty" id="cEmpty" hidden></div>
   </section>
 </div>
+
+<button type="button" class="jump-community" id="jumpCommunityBtn" title="随时点击查看所有人的榜单">
+  <span class="jc-dot"></span>所有人的榜单 <b id="jumpCount"></b> ↗
+</button>
 
 <div class="modal" id="modal" hidden>
   <div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1941,6 +1960,7 @@ refreshAppleDescs();
 // --- Community: 我的榜单上传 + 所有人的榜单 ---
 const USER_KEY = 'electronic_top9_username_v3';
 let cUsers = [], cOwner = null, cView = 'my';
+let pendingOwnerId = (new URLSearchParams(location.search).get('user') || '').trim();
 let cModalState = { ownerId: null, albumId: null };
 let cSaveTimer = null;
 let cReply = { chart: null, album: null };
@@ -2205,6 +2225,13 @@ async function loadCommunity(silent){
     const d = await res.json();
     cUsers = Array.isArray(d.users) ? d.users : [];
     document.getElementById('cCountBadge').textContent = cUsers.length ? ' (' + cUsers.length + ')' : '';
+    const jc = document.getElementById('jumpCount');
+    if(jc) jc.textContent = cUsers.length ? '· ' + cUsers.length + ' 份' : '';
+    if(pendingOwnerId){
+      const target = cUsers.find(u=>u.id === pendingOwnerId || u.username === pendingOwnerId);
+      pendingOwnerId = '';
+      if(target) cOwner = target;
+    }
     if(cOwner){
       const fresh = cUsers.find(u=>u.id === cOwner.id);
       if(fresh) cOwner = fresh;
@@ -2226,6 +2253,8 @@ function renderCommunity(){
   const back = document.getElementById('cBackBtn');
   const cSocial = document.getElementById('cChartSocial');
   const cComments = document.getElementById('cComments');
+  const shareBtn = document.getElementById('cShareBtn');
+  if(shareBtn) shareBtn.hidden = !cOwner;
   if(cOwner){
     cUsersBox.hidden = true; cGrid.hidden = false; back.hidden = false;
     cSocial.hidden = false; cComments.hidden = false;
@@ -2471,7 +2500,35 @@ document.getElementById('cRefreshBtn').addEventListener('click', ()=>loadCommuni
 document.getElementById('cBackBtn').addEventListener('click', ()=>{
   cOwner = null; cReply.chart = null;
   const ta = document.getElementById('cCmtInput'); if(ta) ta.value = '';
+  syncUserParam('');
   renderCommunity();
+});
+document.getElementById('jumpCommunityBtn').addEventListener('click', ()=>{
+  cOwner = null; cReply.chart = null;
+  syncUserParam('');
+  switchView('community');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+function syncUserParam(ownerId){
+  try{
+    const u = new URL(location.href);
+    if(ownerId) u.searchParams.set('user', ownerId); else u.searchParams.delete('user');
+    history.replaceState(null, '', u.toString());
+  }catch(e){}
+}
+document.getElementById('cShareBtn').addEventListener('click', async ()=>{
+  if(!cOwner) return;
+  const u = new URL(location.href);
+  u.searchParams.set('user', cOwner.id);
+  const url = u.toString();
+  const b = document.getElementById('cShareBtn');
+  try{
+    await navigator.clipboard.writeText(url);
+    b.textContent = '已复制 ✓';
+    setTimeout(()=>{ b.textContent = '复制榜单链接'; }, 1600);
+  }catch(e){
+    window.prompt('复制下面的链接分享给朋友：', url);
+  }
 });
 document.addEventListener('click', e=>{
   if(e.target.id === 'cModalClose'){ closeCModal(); return; }
@@ -2508,6 +2565,7 @@ document.addEventListener('click', e=>{
   const ownerCard = e.target.closest('[data-cowner]');
   if(ownerCard){
     cOwner = cUsers.find(u=>u.id === ownerCard.dataset.cowner) || null;
+    syncUserParam(cOwner ? cOwner.id : '');
     renderCommunity(); return;
   }
   const co = e.target.closest('[data-copen]');
@@ -2522,6 +2580,7 @@ document.addEventListener('input', e=>{
   const saved = localStorage.getItem(USER_KEY) || '';
   document.getElementById('pubUser').value = saved;
   if(saved) cPubStatus('上次发布的用户名：' + saved);
+  if(pendingOwnerId) switchView('community');
 })();
 
 </script>
