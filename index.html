@@ -245,6 +245,38 @@ var _hmt = _hmt || [];
     font-size:14px;font-weight:800;font-family:inherit;outline:none;font-variant-numeric:tabular-nums}
   .pf-row input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(143,209,221,.12)}
   .pf-row input::placeholder{color:#3f5b61;font-weight:500;font-size:12px}
+  /* 滑杆 + ±0.1 微调 */
+  .pf-row .pf-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+  .pf-row input[type=text].pf-num{width:56px}
+  .pf-row input[type=range].pf-range{
+    -webkit-appearance:none;appearance:none;flex:none;width:clamp(76px,13vw,128px);height:4px;padding:0;
+    border:0;border-radius:999px;outline:none;cursor:pointer;box-shadow:none;
+    background:linear-gradient(90deg,var(--accent) var(--p,0%),rgba(165,198,204,.22) var(--p,0%));
+  }
+  .pf-row input[type=range].pf-range:focus{box-shadow:none}
+  .pf-row input[type=range].pf-range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--accent);border:2px solid #0d1411;box-shadow:0 0 0 2px rgba(143,209,221,.22);cursor:pointer;
+  }
+  .pf-row input[type=range].pf-range::-moz-range-thumb{
+    width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #0d1411;cursor:pointer;
+  }
+  .pf-row input[type=range].pf-range::-moz-range-track{height:4px;border-radius:999px;background:rgba(165,198,204,.22)}
+  .pf-row:not(.scored) input[type=range].pf-range{opacity:.55}
+  .pf-step{
+    width:24px;height:26px;flex:none;display:grid;place-items:center;padding:0;border-radius:7px;
+    border:1px solid rgba(165,198,204,.25);background:rgba(8,14,13,.7);color:var(--text);
+    font-family:inherit;font-size:14px;font-weight:800;line-height:1;cursor:pointer;
+    transition:.15s;user-select:none;-webkit-user-select:none;
+  }
+  .pf-step:hover{color:var(--accent);border-color:var(--accent);background:rgba(143,209,221,.12)}
+  .pf-step:active{transform:scale(.93)}
+  @media(max-width:680px){
+    .pf-row{flex-wrap:wrap;row-gap:8px}
+    .pf-row .name{flex:1 1 calc(100% - 32px);white-space:normal}
+    .pf-row .pf-ctrl{width:100%;padding-left:32px}
+    .pf-row input[type=range].pf-range{flex:1;width:auto;min-width:0}
+  }
   .pf-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:10px;
     border:1px dashed var(--line-strong);background:rgba(165,198,204,.03);margin-bottom:14px}
   .pf-tools span{font-size:11px;color:var(--muted)}
@@ -1302,13 +1334,21 @@ function updatePFScore(){
   const sideVoters = document.getElementById('pfSideVoters');
   if(sideVoters) sideVoters.textContent = voterCount(a) + ' 人';
 }
+function syncRowRange(row, v){
+  if(!row) return;
+  const range = row.querySelector('.pf-range');
+  if(!range) return;
+  const sv = v == null ? 5 : Math.max(0, Math.min(10, v));
+  range.value = sv;
+  range.style.setProperty('--p', (v == null ? 0 : Math.max(0, Math.min(10, v)) * 10) + '%');
+}
 function setTrackScore(id, key, raw, row){
   const entry = ratingEntry(id);
   const v = parseTrackScore(raw);
   if(v == null) delete entry.scores[key]; else entry.scores[key] = v;
   if(!Object.keys(entry.scores).length) delete myRatings[id]; else myRatings[id] = markVoter(entry);
   saveRatings(); render(); updatePFScore();
-  if(row) row.classList.toggle('scored', v != null);
+  if(row){ row.classList.toggle('scored', v != null); syncRowRange(row, v); }
 }
 
 function openModal(id){
@@ -1323,8 +1363,14 @@ function openModal(id){
     return `<div class="pf-row ${v!=null?'scored':''}">
       <span class="no">${String(i+1).padStart(2,'0')}</span>
       <span class="name" title="${esc(t)}">${esc(t)}</span>
-      <input type="text" inputmode="decimal" maxlength="5" data-pf-key="${k}"
-        value="${v!=null?fmtScore(v):''}" placeholder="—" aria-label="为 ${esc(t)} 打分">
+      <div class="pf-ctrl">
+        <button type="button" class="pf-step" data-pf-step="-0.1" data-step-key="${k}" aria-label="减 0.1">−</button>
+        <input type="range" class="pf-range" min="0" max="10" step="0.1" value="${v!=null?v:5}"
+          style="--p:${v!=null?v*10:0}%" data-pf-range="${k}" aria-label="${esc(t)} 滑杆打分">
+        <button type="button" class="pf-step" data-pf-step="0.1" data-step-key="${k}" aria-label="加 0.1">＋</button>
+        <input type="text" class="pf-num" inputmode="decimal" maxlength="5" data-pf-key="${k}"
+          value="${v!=null?fmtScore(v):''}" placeholder="—" aria-label="为 ${esc(t)} 打分">
+      </div>
     </div>`;
   }).join('');
   const rank = globalRank(id);
@@ -1347,7 +1393,7 @@ function openModal(id){
      ${a.why?`<h3 class="section-title">入选理由</h3><p class="txt">${esc(a.why)}</p>`:''}
      <div class="pf-block">
        <h3 class="section-title">逐首曲目打分 · 0.0–10.0</h3>
-       <p class="pf-scale">仿 myPitchfork：每首输入 0.0–10.0（如 8.5 或 85、10），清空即取消该曲评分；专辑总分自动取已评分曲目的均分，保留一位小数。</p>
+       <p class="pf-scale">仿 myPitchfork：每首输入 0.0–10.0（如 8.5 或 85、10），也可拖滑杆或点 −/＋ 微调 0.1，清空即取消该曲评分；专辑总分自动取已评分曲目的均分，保留一位小数。</p>
        <div class="pf-tracklist">${rows}</div>
        <div class="pf-tools">
          <span>批量给未评分曲目填分</span>
@@ -1935,6 +1981,14 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('input', e=>{
   const t = e.target;
+  if(t.dataset && t.dataset.pfRange && !t.closest('#cModal') && state.modalId){
+    const row = t.closest('.pf-row');
+    const num = row ? row.querySelector('[data-pf-key]') : null;
+    const v = Math.max(0, Math.min(10, Number(t.value) || 0));
+    if(num) num.value = fmtScore(v);
+    setTrackScore(state.modalId, t.dataset.pfRange, String(v), row);
+    return;
+  }
   if(t.dataset && t.dataset.pfKey && state.modalId){
     setTrackScore(state.modalId, t.dataset.pfKey, t.value, t.closest('.pf-row'));
     return;
@@ -1951,6 +2005,21 @@ document.addEventListener('focusout', e=>{
   if(t.dataset && t.dataset.pfKey){
     const v = parseTrackScore(t.value);
     t.value = v == null ? '' : fmtScore(v);
+    const row = t.closest('.pf-row');
+    if(row){
+      row.classList.toggle('scored', v != null);
+      syncRowRange(row, v);
+    }
+  }
+  if(t.dataset && t.dataset.cpfKey){
+    const v = parseTrackScore(t.value);
+    t.value = v == null ? '' : fmtScore(v);
+    const row = t.closest('.pf-row');
+    if(row){
+      row.classList.toggle('scored', v != null);
+      syncRowRange(row, v);
+    }
+    scheduleCommunityScore();
   }
 });
 
@@ -2377,8 +2446,14 @@ function openCommunityAlbum(ownerId, albumId){
     return `<div class="pf-row ${v!=null?'scored':''}">
       <span class="no">${String(i+1).padStart(2,'0')}</span>
       <span class="name" title="${esc(t)}">${esc(t)}</span>
-      <input type="text" inputmode="decimal" maxlength="5" data-cpf-key="${k}"
-        value="${v!=null?fmtScore(v):''}" placeholder="—" aria-label="为 ${esc(t)} 打分">
+      <div class="pf-ctrl">
+        <button type="button" class="pf-step" data-pf-step="-0.1" data-step-key="${k}" aria-label="减 0.1">−</button>
+        <input type="range" class="pf-range" min="0" max="10" step="0.1" value="${v!=null?v:5}"
+          style="--p:${v!=null?v*10:0}%" data-pf-range="${k}" aria-label="${esc(t)} 滑杆打分">
+        <button type="button" class="pf-step" data-pf-step="0.1" data-step-key="${k}" aria-label="加 0.1">＋</button>
+        <input type="text" class="pf-num" inputmode="decimal" maxlength="5" data-cpf-key="${k}"
+          value="${v!=null?fmtScore(v):''}" placeholder="—" aria-label="为 ${esc(t)} 打分">
+      </div>
     </div>`;
   }).join('');
   document.getElementById('cModalArt').innerHTML =
@@ -2392,7 +2467,7 @@ function openCommunityAlbum(ownerId, albumId){
      <h2 id="modalTitle">${esc(a.title)}</h2>
      <p class="artist">${esc(a.artist)} · ${esc(a.year||'—')}</p>
      <div class="pf-score" id="cPfScore" style="--accent:${esc(accent)}"></div>
-     <p class="c-modal-note">按 myPitchfork 逐首输入 0.0–10.0（如 8.5 或 85、10），清空即取消该曲评分；分数自动上传，汇总所有人的真实评分。</p>
+     <p class="c-modal-note">按 myPitchfork 逐首打分 0.0–10.0（输入如 8.5 或 85、10，也可拖滑杆或点 −/＋ 微调 0.1），清空即取消该曲评分；分数自动上传，汇总所有人的真实评分。</p>
      <div class="pf-block">
        <h3 class="section-title">逐首曲目打分 · 0.0–10.0</h3>
        <div class="pf-tracklist">${rows}</div>
@@ -2531,9 +2606,27 @@ document.getElementById('cShareBtn').addEventListener('click', async ()=>{
   }
 });
 document.addEventListener('click', e=>{
+  const stepBtn = e.target.closest('[data-pf-step]');
+  if(stepBtn){
+    const row = stepBtn.closest('.pf-row');
+    const num = row ? row.querySelector('[data-pf-key], [data-cpf-key]') : null;
+    const cur = parseTrackScore(num ? num.value : '');
+    const delta = Number(stepBtn.dataset.pfStep) || 0;
+    const base = cur == null ? 5 : cur;
+    const v = Math.max(0, Math.min(10, Math.round((base + delta) * 10) / 10));
+    if(num) num.value = fmtScore(v);
+    if(row){ row.classList.add('scored'); syncRowRange(row, v); }
+    if(stepBtn.closest('#cModal')){ scheduleCommunityScore(); }
+    else if(state.modalId){ setTrackScore(state.modalId, stepBtn.dataset.stepKey, String(v), row); }
+    return;
+  }
   if(e.target.id === 'cModalClose'){ closeCModal(); return; }
   if(e.target.id === 'cpfClearBtn'){
-    document.querySelectorAll('#cModal [data-cpf-key]').forEach(i=>i.value='');
+    document.querySelectorAll('#cModal [data-cpf-key]').forEach(i=>{
+      i.value = '';
+      const row = i.closest('.pf-row');
+      if(row){ row.classList.remove('scored'); syncRowRange(row, null); }
+    });
     const n = document.getElementById('cpfNote'); if(n) n.value='';
     submitCommunityScore(); return;
   }
@@ -2572,7 +2665,23 @@ document.addEventListener('click', e=>{
   if(co) openCommunityAlbum(cOwner ? cOwner.id : cModalState.ownerId, co.dataset.copen);
 });
 document.addEventListener('input', e=>{
-  if(e.target.dataset && e.target.dataset.cpfKey){ scheduleCommunityScore(); return; }
+  if(e.target.dataset && e.target.dataset.pfRange && e.target.closest('#cModal')){
+    const row = e.target.closest('.pf-row');
+    const num = row ? row.querySelector('[data-cpf-key]') : null;
+    const v = Math.max(0, Math.min(10, Number(e.target.value) || 0));
+    if(num) num.value = fmtScore(v);
+    if(row) row.classList.add('scored');
+    scheduleCommunityScore(); return;
+  }
+  if(e.target.dataset && e.target.dataset.cpfKey){
+    const row = e.target.closest('.pf-row');
+    if(row){
+      const v = parseTrackScore(e.target.value);
+      row.classList.toggle('scored', v != null);
+      syncRowRange(row, v);
+    }
+    scheduleCommunityScore(); return;
+  }
   if(e.target.id === 'cpfNote'){ scheduleCommunityScore(); return; }
   if(e.target.id === 'pubUser') localStorage.setItem(USER_KEY, e.target.value.trim());
 });
