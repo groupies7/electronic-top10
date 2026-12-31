@@ -320,9 +320,30 @@ var _hmt = _hmt || [];
   .btn-ghost:hover{color:var(--text);border-color:var(--line-strong)}
 
   /* Modal */
-  .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
+  .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;overflow:hidden;
     background:rgba(7,12,11,.84);backdrop-filter:blur(10px);animation:fade .2s ease}
   .modal[hidden]{display:none}
+  /* 打分弹层：整页背景 = 专辑封面（模糊铺满 + 压暗） */
+  .modal-backdrop{
+    position:absolute;inset:-70px;z-index:0;pointer-events:none;
+    background-image:var(--mbg,none);background-size:cover;background-position:center;
+    filter:blur(46px) saturate(1.35) brightness(.62);transform:scale(1.12);
+  }
+  .modal-backdrop::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(120% 95% at 50% 18%, rgba(8,14,13,.26), rgba(7,12,11,.86) 68%, rgba(7,12,11,.95));
+  }
+  .modal.no-cover .modal-backdrop{
+    background-image:
+      radial-gradient(circle at 22% 18%, color-mix(in srgb, var(--macc,#8fd1dd) 55%, transparent), transparent 52%),
+      radial-gradient(circle at 82% 78%, rgba(217,166,121,.42), transparent 55%),
+      linear-gradient(140deg,#0d1411,#1d353c 58%,#2b4e55);
+    filter:blur(12px) saturate(1.1) brightness(.72);
+  }
+  .modal-backdrop + .modal-box{z-index:1}
+  .modal-box.rate-box{background:rgba(16,26,25,.80);border-color:rgba(165,198,204,.20)}
+  .modal-box.rate-box .modal-art{background:rgba(11,19,18,.52)}
+  .modal-box.rate-box .modal-info{background:rgba(13,21,20,.34)}
   @keyframes fade{from{opacity:0}to{opacity:1}}
   .modal-box{
     width:min(860px,100%);max-height:90vh;overflow:auto;border-radius:22px;
@@ -772,6 +793,7 @@ var _hmt = _hmt || [];
 </button>
 
 <div class="modal" id="modal" hidden>
+  <div class="modal-backdrop"></div>
   <div class="modal-box" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
     <div class="modal-art" id="modalArt"></div>
@@ -1104,6 +1126,26 @@ function coverHTML(a){
   }
   return artSVG(a);
 }
+// 打分弹层：把专辑封面铺成整页背景
+function applyRateCover(modalEl, a){
+  if(!modalEl) return;
+  let bg = modalEl.querySelector('.modal-backdrop');
+  if(!bg){
+    bg = document.createElement('div');
+    bg.className = 'modal-backdrop';
+    modalEl.insertBefore(bg, modalEl.firstChild);
+  }
+  const cover = a && a.cover;
+  const hasImg = !!(cover && /^(https?:|data:image\/|\/)/i.test(cover));
+  if(hasImg){
+    modalEl.classList.remove('no-cover');
+    modalEl.style.setProperty('--mbg', 'url("' + String(cover).replace(/"/g, '%22') + '")');
+  }else{
+    modalEl.classList.add('no-cover');
+    modalEl.style.setProperty('--mbg', 'none');
+    modalEl.style.setProperty('--macc', (a && a.accent) || '#8fd1dd');
+  }
+}
 
 function artSVG(a){
   const p = 'g-' + String(a.id||uid()).replace(/[^a-zA-Z0-9_-]/g,'');
@@ -1408,6 +1450,7 @@ function openModal(id){
        </div>
      </div>`;
   updatePFScore();
+  applyRateCover(modal, a);
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
 }
@@ -2412,7 +2455,8 @@ function ensureCModal(){
   if(document.getElementById('cModal')) return;
   const el = document.createElement('div');
   el.className = 'modal'; el.id = 'cModal'; el.hidden = true;
-  el.innerHTML = `<div class="modal-box rate-box" role="dialog" aria-modal="true">
+  el.innerHTML = `<div class="modal-backdrop"></div>
+  <div class="modal-box rate-box" role="dialog" aria-modal="true">
     <button class="modal-close" id="cModalClose" aria-label="关闭">×</button>
     <div class="modal-art" id="cModalArt"></div>
     <div class="modal-info" id="cModalInfo"></div>
@@ -2433,6 +2477,7 @@ function openCommunityAlbum(ownerId, albumId){
   ensureCModal();
   cModalState = {ownerId, albumId};
   cReply.album = null;
+  applyRateCover(document.getElementById('cModal'), a);
   const accent = a.accent || '#8fd1dd';
   const tracks = (a.tracks && a.tracks.length) ? a.tracks : ['整张专辑（未拆分曲目）'];
   const pub = (owner.publicRatings && owner.publicRatings[albumId]) || {};
