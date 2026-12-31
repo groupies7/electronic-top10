@@ -341,6 +341,16 @@ var _hmt = _hmt || [];
     filter:blur(12px) saturate(1.1) brightness(.72);
   }
   .modal-backdrop + .modal-box{z-index:1}
+  /* 榜单长图弹层 */
+  .share-box{position:relative;z-index:1;width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px;
+    border:1px solid var(--line-strong);background:linear-gradient(180deg,#122224,#0d1411);padding:20px;
+    box-shadow:0 40px 100px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:14px}
+  .share-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-right:40px}
+  .share-head b{font-size:16px;color:var(--text)}
+  .share-head span{font-size:11px;color:var(--muted)}
+  .share-img-wrap{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#0a1110;min-height:120px}
+  .share-img-wrap img{display:block;width:100%;height:auto}
+  .share-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
   .modal-box.rate-box{background:rgba(13,21,20,.64);border-color:rgba(165,198,204,.22)}
   .modal-box.rate-box .modal-art{background:rgba(11,19,18,.42)}
   .modal-box.rate-box .modal-info{background:rgba(13,21,20,.22)}
@@ -440,6 +450,24 @@ var _hmt = _hmt || [];
   .os-badge.single{border-color:rgba(165,198,204,.3);color:var(--muted)}
   .os-group{font-size:10px;letter-spacing:.16em;color:var(--muted);padding:5px 2px 1px;display:flex;align-items:center;gap:8px}
   .os-group::after{content:"";flex:1;height:1px;background:var(--line)}
+  /* 2026 电子专辑精选预设库 */
+  .preset-box{padding:16px 30px 4px;background:rgba(143,209,221,.03);border-bottom:1px solid var(--line)}
+  .preset-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .preset-head .os-title{margin-bottom:0}
+  .preset-reload{
+    border:1px solid var(--line-strong);background:rgba(165,198,204,.05);color:var(--text);
+    border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;font-family:inherit;transition:.2s;
+  }
+  .preset-reload:hover:not(:disabled){color:var(--cyan);border-color:var(--cyan)}
+  .preset-reload:disabled{opacity:.5;cursor:wait}
+  .preset-note{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+  .preset-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px;margin:12px 0 10px;max-height:272px;overflow:auto;padding-right:4px}
+  .preset-list[hidden]{display:none}
+  .preset-item{display:flex;flex-direction:column;gap:5px;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:inherit;font-family:inherit}
+  .preset-item img{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;border:1px solid var(--line);display:block;background:#0d1411;transition:.2s}
+  .preset-item:hover img{border-color:var(--cyan);transform:translateY(-2px)}
+  .preset-item b{font-size:11px;color:var(--text);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .preset-item span{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .os-artist{font-size:11px;font-weight:700;letter-spacing:.03em;color:var(--cyan);padding:9px 2px 2px;display:flex;align-items:center;gap:8px}
   .os-artist::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--magenta);flex:none}
   .os-artist span{font-size:10px;font-weight:500;color:var(--dim);letter-spacing:0}
@@ -508,6 +536,20 @@ var _hmt = _hmt || [];
   .view-tab:hover{color:var(--text);border-color:var(--line-strong)}
   .view-tab.active{color:var(--bg);background:var(--cyan);border-color:var(--cyan)}
   .view-tab .tab-dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.7}
+  /* 听众榜单 / 专辑总榜 子切换 */
+  .cmode-tabs{display:flex;gap:8px;margin:16px 0 18px;flex-wrap:wrap}
+  .cmode-tabs[hidden]{display:none}
+  .cmode-tab{
+    border:1px solid var(--line);background:rgba(165,198,204,.04);color:var(--muted);
+    padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;
+    font-family:inherit;transition:.2s;letter-spacing:.02em;
+  }
+  .cmode-tab:hover{color:var(--text);border-color:var(--line-strong)}
+  .cmode-tab.active{color:var(--bg);background:linear-gradient(135deg,var(--cyan),#a5c6cc);border-color:var(--cyan)}
+  .agg-charters{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .agg-charters span{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 8px;background:rgba(165,198,204,.04)}
+  .agg-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
+  .agg-stats b{color:var(--accent);font-weight:800}
   /* 右下角固定入口：随时点进「所有人的榜单」 */
   .jump-community{
     position:fixed;right:22px;bottom:22px;z-index:40;display:inline-flex;align-items:center;gap:8px;
@@ -744,6 +786,7 @@ var _hmt = _hmt || [];
   <footer>
     <span>评分规则：仿 Pitchfork / myPitchfork · 逐首曲目 0.0–10.0 打分（101 档），专辑总分 = 曲目均分 · 内容与评分保存在本机浏览器</span>
     <div class="footer-actions">
+      <button class="btn-ghost" id="shareImgBtn">生成榜单长图</button>
       <button class="btn-ghost" id="exportBtn">导出 JSON</button>
       <button class="btn-ghost" id="importBtn">导入 JSON</button>
       <button class="btn-ghost" id="clearBtn">清空榜单</button>
@@ -762,10 +805,16 @@ var _hmt = _hmt || [];
       <div style="display:flex;gap:8px;align-items:center">
         <button type="button" class="owner-back" id="cRefreshBtn">刷新榜单</button>
         <button type="button" class="owner-back" id="cShareBtn" hidden>复制榜单链接</button>
+        <button type="button" class="owner-back" id="cShareImgBtn" hidden>生成长图</button>
         <button type="button" class="owner-back" id="cBackBtn" hidden>← 返回用户列表</button>
       </div>
     </div>
+    <div class="cmode-tabs" id="cModeTabs">
+      <button type="button" class="cmode-tab active" data-cmode="users">听众榜单</button>
+      <button type="button" class="cmode-tab" data-cmode="albums">专辑总榜</button>
+    </div>
     <div class="user-list" id="cUsers"></div>
+    <div class="grid" id="cAgg" hidden></div>
     <div class="chart-social" id="cChartSocial" hidden></div>
     <div class="grid" id="cGrid" hidden></div>
     <section class="cmt-section" id="cComments" hidden>
@@ -817,6 +866,14 @@ var _hmt = _hmt || [];
       </div>
       <div class="os-results" id="osResults" hidden></div>
       <div class="os-status" id="osStatus">输入关键词与歌手后点击搜索，选中结果即可自动填入名称、年份、流派、官方封面与曲目。</div>
+    </div>
+    <div class="preset-box" id="presetBox">
+      <div class="preset-head">
+        <div class="os-title">2026 电子专辑精选 · 一键填入</div>
+        <button type="button" class="preset-reload" id="presetReloadBtn">重新加载</button>
+      </div>
+      <div class="preset-note" id="presetNote">从 Apple Music 曲库实时汇总 2026 年电子音乐人的正式专辑 / EP，点一张自动填入下方表单。</div>
+      <div class="preset-list" id="presetList" hidden></div>
     </div>
     <form id="albumForm">
       <div class="form-body">
@@ -1637,6 +1694,69 @@ function sortReleases(list, artist, kw){
   return arr.flatMap(g => g.rows);
 }
 function cover600(url){ return url ? url.replace(/100x100bb\.(jpg|png)$/i, '600x600bb.$1') : ''; }
+// --- MusicBrainz 兜底检索（Apple Music 未收录时） ---
+async function mbFetchJSON(url){
+  let lastErr = null;
+  for(let attempt = 0; attempt < 3; attempt++){
+    const ctrl = new AbortController();
+    const timer = setTimeout(()=>ctrl.abort(), 9000);
+    try{
+      const res = await fetch(url, {signal: ctrl.signal, headers: {Accept: 'application/json'}});
+      if(res.status === 503 || res.status === 429 || res.status === 504){
+        lastErr = new Error('MusicBrainz HTTP ' + res.status);
+        clearTimeout(timer);
+        await new Promise(r=>setTimeout(r, 700 * (attempt + 1)));
+        continue;
+      }
+      if(!res.ok) throw new Error('MusicBrainz HTTP ' + res.status);
+      return await res.json();
+    }catch(e){
+      lastErr = e;
+      if(attempt < 2) await new Promise(r=>setTimeout(r, 500));
+    }finally{ clearTimeout(timer); }
+  }
+  throw lastErr || new Error('MusicBrainz 暂不可用');
+}
+async function searchMusicBrainz(kw, artist){
+  const clean = s => String(s || '').replace(/["\\]/g, ' ').trim();
+  const parts = [];
+  if(kw) parts.push(`release:"${clean(kw)}"`);
+  if(artist) parts.push(`artist:"${clean(artist)}"`);
+  if(!parts.length) return [];
+  {
+    const d = await mbFetchJSON('https://musicbrainz.org/ws/2/release?query=' + encodeURIComponent(parts.join(' AND ')) + '&fmt=json&limit=30');
+    const typeLabel = t => t === 'EP' ? 'EP' : (t === 'Single' ? 'Single' : 'Album');
+    const out = [], seen = new Set();
+    for(const r of (d.releases || [])){
+      const rg = r['release-group'] || {};
+      const ptype = rg['primary-type'] || 'Album';
+      const sec = rg['secondary-types'] || [];
+      if(sec.includes('Live') || sec.includes('Compilation') || sec.includes('Remix') || sec.includes('Interview')) continue;
+      const artistName = (r['artist-credit'] || []).map(c => (c.name || '') + (c.joinphrase || '')).join('').trim();
+      if(!r.id || !r.title || !artistName) continue;
+      const key = norm(r.title) + '|' + norm(artistName) + '|' + (r['track-count'] || 0);
+      if(seen.has(key)) continue; seen.add(key);
+      out.push({
+        source: 'mb', mbid: r.id, score: r.score || 0,
+        collectionId: '', collectionName: r.title, collectionType: typeLabel(ptype),
+        artistName, releaseDate: r.date || '',
+        primaryGenreName: 'Electronic', trackCount: r['track-count'] || 0,
+        artworkUrl100: 'https://coverartarchive.org/release/' + r.id + '/front-500'
+      });
+    }
+    out.sort((a, b) => b.score - a.score);
+    return out;
+  }
+}
+async function fetchMBTracks(mbid){
+  const d = await mbFetchJSON('https://musicbrainz.org/ws/2/release/' + encodeURIComponent(mbid) + '?inc=recordings&fmt=json');
+  const titles = [];
+  for(const m of (d.media || [])){
+    const list = (m.tracks || []).slice().sort((a, b) => (a.position || 0) - (b.position || 0));
+    for(const t of list) if(t.title) titles.push(t.title);
+  }
+  return titles;
+}
 async function searchOnline(){
   const kw = document.getElementById('osKeyword').value.trim();
   const artist = document.getElementById('osArtist').value.trim();
@@ -1649,8 +1769,9 @@ async function searchOnline(){
   const btn = document.getElementById('osBtn');
   btn.disabled = true; btn.textContent = '搜索中…';
   osStatus('正在通过服务端接口检索 Apple Music 正式曲库…');
-  const params = new URLSearchParams({ q: kw, artist, entity: 'album', limit: '200' });
+  let list = [], via = '', source = 'itunes';
   try{
+    const params = new URLSearchParams({ q: kw, artist, entity: 'album', limit: '200' });
     const data = await itunesGet('/search?' + params.toString());
     const seen = new Set();
     const raw = collectionsFromResults(data.results).filter(r=>{
@@ -1658,8 +1779,19 @@ async function searchOnline(){
       if(seen.has(k)) return false;
       seen.add(k); return true;
     });
-    const list = sortReleases(raw, artist, kw);
-    if(!list.length){ osStatus('没有找到匹配结果，试试更短的关键词，或直接在下方手工填写。','err'); return; }
+    list = sortReleases(raw, artist, kw);
+    via = data._meta && data._meta.servedBy === 'top9-api' ? '服务端接口' : '直连曲库';
+  }catch(err){}
+  try{
+    if(!list.length){
+      osStatus('Apple Music 没有找到，正在用 MusicBrainz 兜底检索…');
+      try{
+        const mb = await searchMusicBrainz(kw, artist);
+        list = sortReleases(mb, artist, kw);
+        if(list.length) source = 'mb';
+      }catch(err){}
+    }
+    if(!list.length){ osStatus('两个曲库都没有找到匹配结果，试试更短的关键词，或直接在下方手工填写。','err'); return; }
     osResults = list;
     const artistCounts = new Map();
     for(const r of list){
@@ -1685,16 +1817,19 @@ async function searchOnline(){
     box.hidden = false;
     box.scrollTop = 0;
     if(panel) panel.scrollTop = 0;
-    const via = data._meta && data._meta.servedBy === 'top9-api' ? '服务端接口' : '直连曲库';
-    osStatus(`找到 ${list.length} 条正式发行，已按歌手分组连续排列（组内 专辑 → EP → 单曲，${via}），点击一条自动填入信息。`);
+    if(source === 'mb'){
+      osStatus(`Apple Music 未收录，已从 MusicBrainz 补全 ${list.length} 条发行（封面来自 Cover Art Archive），点击一条自动填入。`,'ok');
+    }else{
+      osStatus(`找到 ${list.length} 条正式发行，已按歌手分组连续排列（组内 专辑 → EP → 单曲，${via}），点击一条自动填入信息。`);
+    }
   }catch(err){
     osStatus('在线检索未成功（网络受限或接口暂不可用），仍可在下方手工填写。','err');
   }finally{
     btn.disabled = false; btn.textContent = '搜索';
   }
 }
-async function applyOnlineResult(idx){
-  const r = osResults[idx]; if(!r) return;
+async function applyAlbumResult(r){
+  if(!r) return;
   const f = document.getElementById('albumForm');
   const type = releaseType(r);
   const year = (r.releaseDate||'').slice(0,4) || String(new Date().getFullYear());
@@ -1717,6 +1852,24 @@ async function applyOnlineResult(idx){
   }
   f.coverUrl.value = cover600(r.artworkUrl100);
   setCoverMode('url');
+  if(r.source === 'mb'){
+    osStatus(`已填入《${r.collectionName}》的发行信息，正在从 MusicBrainz 读取曲目…`,'ok');
+    let titles = [];
+    try{ titles = await fetchMBTracks(r.mbid); }catch(err){}
+    if(titles.length) f.tracks.value = titles.slice(0,30).join('\n');
+    let coverOk = false;
+    if(r.artworkUrl100){
+      coverOk = await new Promise(res=>{
+        const im = new Image();
+        im.onload = ()=>res(true); im.onerror = ()=>res(false);
+        setTimeout(()=>res(false), 6000);
+        im.src = r.artworkUrl100;
+      });
+    }
+    if(!coverOk) setCoverMode('auto');
+    osStatus(`已从 MusicBrainz 导入《${r.collectionName}》${titles.length?'与 '+Math.min(titles.length,30)+' 首曲目':''}${coverOk?'、Cover Art Archive 封面':''}；Apple Music 暂无该条目，简介与点评请手填。`,'ok');
+    return;
+  }
   osStatus(`已填入《${r.collectionName}》的发行信息，正在读取曲目与 Apple Music 编辑点评…`,'ok');
   let tracks = [];
   try{
@@ -1729,6 +1882,107 @@ async function applyOnlineResult(idx){
   const noteTip = appleNote && appleNote.excerpt ? '、Apple Music 编辑点评' : '';
   osStatus(`已导入《${r.collectionName}》的正式信息、官方封面${tracks.length?'、'+Math.min(tracks.length,30)+' 首曲目':''}${noteTip}，保存后即可逐首打分。`,'ok');
 }
+function applyOnlineResult(idx){ return applyAlbumResult(osResults[idx]); }
+
+// --- 2026 电子专辑精选（预设库，一键填入） ---
+let presetItems = [], presetLoadedAt = 0, presetLoading = false;
+const PRESET_KEY = 'electronic_top10_presets_v2';
+const PRESET_ARTISTS = ['fred again..','four tet','floating points','bonobo','james blake','overmono','oklou','justice','disclosure','jamie xx','peggy gou','bicep','jon hopkins','kiasmos','barry can\'t swim','charli xcx'];
+function itunesDirect(params){
+  return new Promise((resolve, reject)=>{
+    const cb = '__itunesCb' + (++jsonpSeq);
+    const s = document.createElement('script');
+    const timer = setTimeout(()=>done(new Error('timeout')), 10000);
+    function done(err, data){ clearTimeout(timer); delete window[cb]; if(s.parentNode) s.remove(); err ? reject(err) : resolve(data); }
+    window[cb] = data => done(null, data);
+    s.onerror = ()=>done(new Error('script error'));
+    const q = new URLSearchParams(Object.assign({}, params, {callback: cb})).toString();
+    s.src = `${ITUNES_API}/search?${q}`;
+    document.head.appendChild(s);
+  });
+}
+function presetJunk(r){
+  const n = String(r.collectionName || '');
+  if(/\b(single|remix|remixes|live|karaoke|tribute|made famous|originally performed|instrumental version|cover version|remaster|remastered|sped up|slowed|deluxe|expanded|anniversary)\b/i.test(n)) return true;
+  if(/\b(mixed|mixtape|dj mix|continuous mix)\b/i.test(n)) return true;
+  return false;
+}
+function renderPresets(){
+  const list = document.getElementById('presetList');
+  const note = document.getElementById('presetNote');
+  if(!presetItems.length){ list.hidden = true; return; }
+  list.innerHTML = presetItems.map((r,i)=>`<button type="button" class="preset-item" data-preset="${i}">
+    <img src="${esc(cover600(r.artworkUrl100))}" alt="" loading="lazy">
+    <b>${esc(r.collectionName)}</b>
+    <span>${esc(r.artistName)} · ${esc(r.primaryGenreName||'Electronic')}</span>
+  </button>`).join('');
+  list.hidden = false;
+  note.textContent = `已汇总 ${presetItems.length} 张 2026 年电子专辑 / EP（来源 Apple Music 曲库），点一张自动填入下方表单。`;
+}
+async function loadPresets(force){
+  if(presetLoading) return;
+  const listEl = document.getElementById('presetList');
+  const note = document.getElementById('presetNote');
+  const btn = document.getElementById('presetReloadBtn');
+  if(!force){
+    try{
+      const cached = JSON.parse(localStorage.getItem(PRESET_KEY) || 'null');
+      if(cached && Array.isArray(cached.items) && cached.items.length && Date.now() - (cached.ts || 0) < 12 * 3600 * 1000){
+        presetItems = cached.items; presetLoadedAt = cached.ts; renderPresets(); return;
+      }
+    }catch(e){}
+  }
+  presetLoading = true;
+  if(btn){ btn.disabled = true; btn.textContent = '加载中…'; }
+  note.textContent = '正在从 Apple Music 曲库汇总 2026 年电子专辑…';
+  try{
+    const all = [];
+    const chunk = 3;
+    for(let i = 0; i < PRESET_ARTISTS.length; i += chunk){
+      const part = PRESET_ARTISTS.slice(i, i + chunk);
+      const res = await Promise.all(part.map(async a=>{
+        try{
+          const d = await itunesDirect({term: a, entity: 'album', limit: 40, country: 'us'});
+          return { a, rows: (d && d.results) || [] };
+        }catch(e){ return { a, rows: [] }; }
+      }));
+      for(const { a, rows } of res){
+        const na = norm(a);
+        for(const r of rows){
+          if(r.wrapperType !== 'collection' || !r.collectionId) continue;
+          if(String(r.releaseDate || '').slice(0,4) !== '2026') continue;
+          if((r.trackCount || 0) < 4) continue;
+          if(presetJunk(r)) continue;
+          const nArtist = norm(r.artistName);
+          if(!nArtist || !(nArtist.includes(na) || na.includes(nArtist))) continue;
+          if(all.some(x => x.collectionId === r.collectionId)) continue;
+          all.push({ collectionId: r.collectionId, collectionName: r.collectionName, artistName: r.artistName,
+            releaseDate: r.releaseDate, primaryGenreName: r.primaryGenreName, trackCount: r.trackCount,
+            collectionType: 'Album', artworkUrl100: r.artworkUrl100 || '' });
+        }
+      }
+      await new Promise(r=>setTimeout(r, 120));
+    }
+    presetItems = all.slice(0, 24);
+    presetLoadedAt = Date.now();
+    try{ localStorage.setItem(PRESET_KEY, JSON.stringify({ts: presetLoadedAt, items: presetItems})); }catch(e){}
+    if(!presetItems.length){ listEl.hidden = true;
+      note.textContent = '暂时没有取到 2026 年精选（可能曲库索引未命中或网络受限），可直接在上方搜索或手工填写。';
+    }else{
+      renderPresets();
+    }
+  } finally {
+    presetLoading = false;
+    if(btn){ btn.disabled = false; btn.textContent = '重新加载'; }
+  }
+}
+document.getElementById('presetReloadBtn').addEventListener('click', ()=>loadPresets(true));
+document.getElementById('presetList').addEventListener('click', e=>{
+  const b = e.target.closest('[data-preset]');
+  if(!b) return;
+  const r = presetItems[Number(b.dataset.preset)];
+  if(r) applyAlbumResult(r);
+});
 
 // 从 Apple Music 专辑评价页面拉取编辑点评（Editorial Notes）
 async function importAppleNote(auto){
@@ -1863,6 +2117,7 @@ function openForm(id){
   document.getElementById('formModal').hidden = false;
   document.body.style.overflow = 'hidden';
   setTimeout(()=>f.title.focus(), 50);
+  setTimeout(()=>loadPresets(false), 200);
 }
 function closeForm(){ document.getElementById('formModal').hidden = true; state.editId = null; document.body.style.overflow = ''; }
 
@@ -1947,6 +2202,234 @@ document.getElementById('delDialog').addEventListener('click', e=>{
   if(e.target.id === 'delDialog') closeDeleteDialog();
 });
 
+// --- 榜单分享长图（canvas 生成 PNG） ---
+let shareObjectUrl = '';
+const SHARE_FONT = "'Noto Sans SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif";
+function coverImgSrc(a){
+  if(a.cover && /^(https?:|data:image\/|\/)/i.test(a.cover)) return a.cover;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(artSVG(a));
+}
+function loadCanvasImg(src, timeout){
+  return new Promise(resolve=>{
+    if(!src) return resolve(null);
+    let done = false;
+    const img = new Image();
+    const fin = v => { if(done) return; done = true; resolve(v); };
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=>fin(img);
+    img.onerror = ()=>fin(null);
+    setTimeout(()=>fin(null), timeout || 9000);
+    img.src = src;
+  });
+}
+function canvasRoundRect(ctx, x, y, w, h, r){
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr, y);
+  ctx.arcTo(x+w, y, x+w, y+h, rr);
+  ctx.arcTo(x+w, y+h, x, y+h, rr);
+  ctx.arcTo(x, y+h, x, y, rr);
+  ctx.arcTo(x, y, x+w, y, rr);
+  ctx.closePath();
+}
+function fitFont(ctx, text, maxW, size, weight, minSize){
+  let s = size;
+  const f = ()=> `${weight||700} ${s}px ${SHARE_FONT}`;
+  ctx.font = f();
+  while(s > (minSize||14) && ctx.measureText(text).width > maxW){ s -= 2; ctx.font = f(); }
+  return s;
+}
+function clipText(ctx, text, maxW){
+  text = String(text || '');
+  if(ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while(t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+function ensureShareModal(){
+  if(document.getElementById('shareModal')) return;
+  const el = document.createElement('div');
+  el.className = 'modal'; el.id = 'shareModal'; el.hidden = true;
+  el.innerHTML = `<div class="share-box" role="dialog" aria-modal="true">
+    <button class="modal-close" id="shareClose" aria-label="关闭">×</button>
+    <div class="share-head"><b>榜单长图</b><span id="shareHint">正在生成…</span></div>
+    <div class="share-img-wrap"><img id="shareImg" alt="榜单长图"></div>
+    <div class="share-actions">
+      <button type="button" class="btn-primary" id="shareDownload">下载图片</button>
+      <button type="button" class="btn-ghost" id="shareCloseBtn">关闭</button>
+    </div>
+  </div>`;
+  document.body.appendChild(el);
+}
+function closeShareModal(){
+  const el = document.getElementById('shareModal');
+  if(el) el.hidden = true;
+  document.body.style.overflow = '';
+}
+async function showShareImage(meta){
+  ensureShareModal();
+  const modal = document.getElementById('shareModal');
+  const imgEl = document.getElementById('shareImg');
+  const hint = document.getElementById('shareHint');
+  const dl = document.getElementById('shareDownload');
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  hint.textContent = '正在生成长图…';
+  imgEl.removeAttribute('src');
+  dl.disabled = true;
+  const rows = (meta.rows || []).slice(0, 10);
+  const imgs = await Promise.all(rows.map(r=>loadCanvasImg(r.cover)));
+  const W = 1080, pad = 72;
+  const headH = 330, rowH = 174, footH = 104;
+  const H = headH + Math.max(1, rows.length) * rowH + footH + 20;
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0c1310'); bg.addColorStop(.5, '#122325'); bg.addColorStop(1, '#0c1310');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W*0.86, H*0.06, 10, W*0.86, H*0.06, W*0.8);
+  glow.addColorStop(0, 'rgba(143,209,221,.24)'); glow.addColorStop(1, 'rgba(143,209,221,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  const glow2 = ctx.createRadialGradient(W*0.08, H*0.92, 10, W*0.08, H*0.92, W*0.75);
+  glow2.addColorStop(0, 'rgba(217,166,121,.18)'); glow2.addColorStop(1, 'rgba(217,166,121,0)');
+  ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic';
+  // 顶部标题区
+  ctx.fillStyle = '#8fd1dd'; ctx.font = `800 26px ${SHARE_FONT}`;
+  ctx.fillText('ANNUAL RATING · 2026 · ELECTRONIC ALBUMS', pad, pad + 12);
+  const heading = meta.heading || '2026 年度电子专辑 Top 10';
+  fitFont(ctx, heading, W - pad * 2 - 250, 74, 900, 34);
+  ctx.fillStyle = '#e9f9fa';
+  ctx.fillText(heading, pad, pad + 100);
+  ctx.font = `700 30px ${SHARE_FONT}`;
+  ctx.fillStyle = '#a5c6cc';
+  ctx.fillText(clipText(ctx, meta.sub || '', W - pad * 2 - 230), pad, pad + 152);
+  if(meta.avg != null){
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#8fd1dd'; ctx.font = `900 70px ${SHARE_FONT}`;
+    ctx.fillText(fmtScore(meta.avg), W - pad, pad + 104);
+    ctx.fillStyle = '#a5c6cc'; ctx.font = `700 24px ${SHARE_FONT}`;
+    ctx.fillText('均分 / 10', W - pad, pad + 144);
+    ctx.textAlign = 'left';
+  }
+  ctx.strokeStyle = 'rgba(165,198,204,.18)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pad, headH - 34); ctx.lineTo(W - pad, headH - 34); ctx.stroke();
+  // 专辑行
+  rows.forEach((r, i)=>{
+    const y = headH + i * rowH;
+    const x = 48, w = W - 96, h = 150;
+    const accent = r.accent || '#8fd1dd';
+    canvasRoundRect(ctx, x, y, w, h, 24);
+    ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(165,198,204,.14)'; ctx.lineWidth = 2; ctx.stroke();
+    canvasRoundRect(ctx, x, y + 30, 6, h - 60, 3);
+    ctx.fillStyle = accent; ctx.fill();
+    ctx.fillStyle = accent; ctx.font = `900 40px ${SHARE_FONT}`;
+    ctx.fillText('#' + String(i + 1).padStart(2, '0'), x + 26, y + 78);
+    ctx.fillStyle = 'rgba(165,198,204,.55)'; ctx.font = `700 16px ${SHARE_FONT}`;
+    ctx.fillText('RANK', x + 30, y + 104);
+    const cx = x + 150, cy = y + 15, cs = 120;
+    const img = imgs[i];
+    ctx.save();
+    canvasRoundRect(ctx, cx, cy, cs, cs, 16); ctx.clip();
+    if(img && img.width){
+      const s = Math.max(cs / img.width, cs / img.height);
+      const dw = img.width * s, dh = img.height * s;
+      ctx.drawImage(img, cx + (cs - dw) / 2, cy + (cs - dh) / 2, dw, dh);
+    }else{
+      ctx.fillStyle = accent; ctx.globalAlpha = .35; ctx.fillRect(cx, cy, cs, cs); ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    canvasRoundRect(ctx, cx, cy, cs, cs, 16);
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.stroke();
+    const tx = cx + cs + 28, scoreW = 200;
+    const maxTW = W - 60 - scoreW - tx;
+    ctx.fillStyle = '#e9f9fa';
+    fitFont(ctx, r.title || '', maxTW, 36, 800, 18);
+    ctx.fillText(clipText(ctx, r.title || '', maxTW), tx, y + 68);
+    ctx.fillStyle = '#a5c6cc'; ctx.font = `600 24px ${SHARE_FONT}`;
+    ctx.fillText(clipText(ctx, [r.artist, r.year].filter(Boolean).join(' · '), maxTW), tx, y + 108);
+    ctx.textAlign = 'right';
+    if(r.score != null){
+      ctx.fillStyle = accent; ctx.font = `900 52px ${SHARE_FONT}`;
+      ctx.fillText(fmtScore(r.score), W - 76, y + 76);
+      ctx.fillStyle = 'rgba(165,198,204,.7)'; ctx.font = `700 20px ${SHARE_FONT}`;
+      ctx.fillText(tierOf(r.score), W - 76, y + 108);
+    }else{
+      ctx.fillStyle = 'rgba(165,198,204,.5)'; ctx.font = `800 34px ${SHARE_FONT}`;
+      ctx.fillText('—', W - 76, y + 80);
+      ctx.font = `700 18px ${SHARE_FONT}`;
+      ctx.fillText('待评分', W - 76, y + 108);
+    }
+    ctx.textAlign = 'left';
+  });
+  if(!rows.length){
+    ctx.fillStyle = '#a5c6cc'; ctx.font = `600 32px ${SHARE_FONT}`;
+    ctx.fillText('榜单还没有专辑', pad, headH + 60);
+  }
+  // 页脚
+  ctx.fillStyle = 'rgba(165,198,204,.55)'; ctx.font = `600 22px ${SHARE_FONT}`;
+  ctx.fillText('评分标准 Pitchfork 0.0–10.0 · 总分 = 曲目均分', pad, H - 52);
+  ctx.textAlign = 'right';
+  ctx.fillText(meta.footer || 'groupies7.github.io/electronic-top10', W - pad, H - 52);
+  ctx.textAlign = 'left';
+  let blob = null;
+  try{ blob = await new Promise(res => canvas.toBlob(res, 'image/png')); }catch(e){}
+  if(!blob){ hint.textContent = '生成失败（封面图跨域受限），请重试'; return; }
+  if(shareObjectUrl) URL.revokeObjectURL(shareObjectUrl);
+  shareObjectUrl = URL.createObjectURL(blob);
+  imgEl.onload = ()=>{ hint.textContent = '长按图片可保存，或点击下方下载'; };
+  imgEl.src = shareObjectUrl;
+  dl.disabled = false;
+  dl.dataset.filename = meta.filename || '2026-electronic-top10.png';
+}
+document.addEventListener('click', e=>{
+  if(e.target.id === 'shareClose' || e.target.id === 'shareCloseBtn'){ closeShareModal(); return; }
+  if(e.target.id === 'shareDownload'){
+    if(!shareObjectUrl) return;
+    const a = document.createElement('a');
+    a.href = shareObjectUrl;
+    a.download = e.target.dataset.filename || '2026-electronic-top10.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+});
+document.getElementById('shareImgBtn').addEventListener('click', async e=>{
+  if(!albums.length){ alert('榜单还是空的，先添加几张专辑再生成吧。'); return; }
+  const btn = e.currentTarget; const old = btn.textContent; btn.disabled = true; btn.textContent = '生成中…';
+  try{
+    const list = albums.slice().sort(rankSort);
+    const rows = list.slice(0, 10).map(a=>({ title:a.title, artist:a.artist, year:a.year, score:scoreOf(a), accent:a.accent || '#8fd1dd', cover:coverImgSrc(a) }));
+    const scored = rows.map(r=>r.score).filter(v=>v!=null);
+    const avg = scored.length ? Number((scored.reduce((s,v)=>s+v,0) / scored.length).toFixed(1)) : null;
+    const uname = (localStorage.getItem(USER_KEY) || '').trim();
+    await showShareImage({
+      heading: (uname ? uname + ' 的 ' : '我的 ') + '2026 年度电子专辑 Top 10',
+      sub: `${rows.length} 张专辑 · 均分 ${avg==null?'—':fmtScore(avg)} / 10`,
+      avg, rows,
+      filename: `2026-top10-${uname || 'my'}.png`
+    });
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
+document.getElementById('cShareImgBtn').addEventListener('click', async e=>{
+  if(!cOwner) return;
+  const btn = e.currentTarget; const old = btn.textContent; btn.disabled = true; btn.textContent = '生成中…';
+  try{
+    const list = cOwner.albums.slice().sort((x,y)=>{
+      const sx = communityAlbumStat(cOwner, x).score, sy = communityAlbumStat(cOwner, y).score;
+      return (sy == null ? -1 : sy) - (sx == null ? -1 : sx);
+    });
+    const rows = list.slice(0, 10).map(a=>({ title:a.title, artist:a.artist, year:a.year, score:communityAlbumStat(cOwner, a).score, accent:a.accent || '#8fd1dd', cover:coverImgSrc(a) }));
+    const scored = rows.map(r=>r.score).filter(v=>v!=null);
+    const avg = scored.length ? Number((scored.reduce((s,v)=>s+v,0) / scored.length).toFixed(1)) : null;
+    await showShareImage({
+      heading: cOwner.username + ' 的 2026 年度电子专辑 Top 10',
+      sub: `${rows.length} 张专辑 · 均分 ${avg==null?'—':fmtScore(avg)} / 10`,
+      avg, rows,
+      filename: `2026-top10-${cOwner.username || 'chart'}.png`
+    });
+  } finally { btn.disabled = false; btn.textContent = old; }
+});
 document.getElementById('exportBtn').addEventListener('click', ()=>{
   const blob = new Blob([JSON.stringify({albums, ratings:myRatings}, null, 2)], {type:'application/json'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'electronic-top9.json'; a.click();
@@ -2073,6 +2556,7 @@ refreshAppleDescs();
 // --- Community: 我的榜单上传 + 所有人的榜单 ---
 const USER_KEY = 'electronic_top9_username_v3';
 let cUsers = [], cOwner = null, cView = 'my';
+let cMode = 'users';
 let pendingOwnerId = (new URLSearchParams(location.search).get('user') || '').trim();
 let cModalState = { ownerId: null, albumId: null };
 let cSaveTimer = null;
@@ -2363,13 +2847,17 @@ function renderCommunity(){
   const cEmpty = document.getElementById('cEmpty');
   const cUsersBox = document.getElementById('cUsers');
   const cGrid = document.getElementById('cGrid');
+  const cAgg = document.getElementById('cAgg');
+  const modeTabs = document.getElementById('cModeTabs');
   const back = document.getElementById('cBackBtn');
   const cSocial = document.getElementById('cChartSocial');
   const cComments = document.getElementById('cComments');
   const shareBtn = document.getElementById('cShareBtn');
+  const shareImgBtn = document.getElementById('cShareImgBtn');
   if(shareBtn) shareBtn.hidden = !cOwner;
+  if(shareImgBtn) shareImgBtn.hidden = !cOwner;
   if(cOwner){
-    cUsersBox.hidden = true; cGrid.hidden = false; back.hidden = false;
+    cUsersBox.hidden = true; cGrid.hidden = false; cAgg.hidden = true; modeTabs.hidden = true; back.hidden = false;
     cSocial.hidden = false; cComments.hidden = false;
     document.getElementById('cTitle').textContent = cOwner.username + ' 的 2026 Top 10';
     document.getElementById('cDesc').textContent = '来自「所有人的榜单」 · 点击任意专辑卡片，按 myPitchfork 逐首曲目 0.0–10.0 打分，总分与评分人数会实时汇总给所有人。';
@@ -2413,16 +2901,25 @@ function renderCommunity(){
     renderChartSocial();
     return;
   }
-  cUsersBox.hidden = false; cGrid.hidden = true; back.hidden = true;
+  cUsersBox.hidden = false; cGrid.hidden = true; cAgg.hidden = true; modeTabs.hidden = false;
+  back.hidden = true;
   cSocial.hidden = true; cComments.hidden = true;
+  modeTabs.querySelectorAll('[data-cmode]').forEach(b=>b.classList.toggle('active', b.dataset.cmode === cMode));
   document.getElementById('cTitle').textContent = '所有人的榜单';
-  document.getElementById('cDesc').textContent = '每位听众设定一个用户名，把自己的 2026 年度电子专辑 Top 10 保存上传；别人可查看并逐首曲目打分，总分与评分人数实时汇总。';
+  document.getElementById('cDesc').textContent = cMode === 'albums'
+    ? '把所有人的榜单按专辑汇总：同一张专辑无论被几个人收录，评分、点赞与留言合并统计，按均分排出公共总榜。'
+    : '每位听众设定一个用户名，把自己的 2026 年度电子专辑 Top 10 保存上传；别人可查看并逐首曲目打分，总分与评分人数实时汇总。';
   if(!cUsers.length){
     cUsersBox.innerHTML = ''; cEmpty.hidden = false;
     cEmpty.textContent = '还没有人上传榜单。回到「我的榜单」，设定用户名并点击「保存并上传」，成为第一个发布者。';
     return;
   }
   cEmpty.hidden = true;
+  if(cMode === 'albums'){
+    cUsersBox.hidden = true; cAgg.hidden = false;
+    renderAggregateAlbums();
+    return;
+  }
   cUsersBox.innerHTML = cUsers.map(u=>{
     const st = u.stats || {};
     const initial = (u.username || '?').trim().slice(0,1).toUpperCase();
@@ -2442,6 +2939,88 @@ function renderCommunity(){
         <span class="u-cmt">留言 ${uCmtN}</span>
       </div>
     </div>`;
+  }).join('');
+}
+// --- 专辑总榜：跨用户合并同一张专辑 ---
+let aggList = [];
+function aggregateCommunityAlbums(){
+  const map = new Map();
+  for(const u of cUsers){
+    for(const a of (u.albums || [])){
+      const key = a.appleId ? ('id:' + a.appleId) : ('ta:' + norm(a.title) + '|' + norm(a.artist));
+      let g = map.get(key);
+      if(!g){
+        g = { key, title: a.title, artist: a.artist, year: a.year, cover: a.cover, accent: a.accent || '#8fd1dd',
+          genre: a.genre || a.category || 'Electronic', desc: '', descSource: a.descSource, descTranslated: a.descTranslated,
+          appleId: a.appleId || '', charters: [], owners: [], scores: [], voters: new Set(), likeVoters: new Set(), comments: 0 };
+        map.set(key, g);
+      }
+      g.owners.push({ userId: u.id, albumId: a.id, username: u.username });
+      if(!g.charters.includes(u.username)) g.charters.push(u.username);
+      if(!g.cover && a.cover) g.cover = a.cover;
+      if((!g.desc || g.descSource !== 'apple') && a.desc){ g.desc = a.desc; g.descSource = a.descSource; g.descTranslated = a.descTranslated; }
+      const own = u.ratings && u.ratings[a.id] && u.ratings[a.id].scores;
+      if(own){
+        const vals = [];
+        for(const v of Object.values(own)){ const n = Number(v); if(Number.isFinite(n) && n >= 0 && n <= 10) vals.push(n); }
+        if(vals.length && !g.voters.has(u.id)){ g.scores.push(...vals); g.voters.add(u.id); }
+      }
+      const pub = (u.publicRatings && u.publicRatings[a.id]) || {};
+      for(const [vid, rec] of Object.entries(pub)){
+        if(vid === u.id) continue;
+        let cnt = 0; const vals = [];
+        for(const v of Object.values((rec && rec.scores) || {})){
+          const n = Number(v); if(Number.isFinite(n) && n >= 0 && n <= 10){ vals.push(n); cnt++; }
+        }
+        if(cnt && !g.voters.has(vid)){ g.scores.push(...vals); g.voters.add(vid); }
+      }
+      const likes = (u.albumLikes && u.albumLikes[a.id]) || {};
+      for(const vid of Object.keys(likes)) g.likeVoters.add(vid);
+      g.comments += ((u.albumComments && u.albumComments[a.id]) || []).length;
+    }
+  }
+  const list = [...map.values()].map(g=>({
+    ...g,
+    score: g.scores.length ? Number((g.scores.reduce((s,v)=>s+v,0)/g.scores.length).toFixed(1)) : null,
+    votersN: g.voters.size,
+    likesN: g.likeVoters.size,
+    commentsN: g.comments,
+    copies: g.charters.length
+  }));
+  list.sort((x,y)=>{
+    const sx = x.score == null ? -1 : x.score, sy = y.score == null ? -1 : y.score;
+    if(sy !== sx) return sy - sx;
+    if(y.votersN !== x.votersN) return y.votersN - x.votersN;
+    const hx = x.likesN + x.commentsN, hy = y.likesN + y.commentsN;
+    if(hy !== hx) return hy - hx;
+    return y.copies - x.copies;
+  });
+  return list;
+}
+function renderAggregateAlbums(){
+  const box = document.getElementById('cAgg');
+  aggList = aggregateCommunityAlbums();
+  if(!aggList.length){ box.innerHTML = ''; return; }
+  box.innerHTML = aggList.map((g,i)=>{
+    const accent = g.accent || '#8fd1dd';
+    const art = { id: g.key, title: g.title, artist: g.artist, cover: g.cover, accent, artType: g.artType };
+    return `<article class="card ${g.score!=null?'rated':''}" style="--accent:${esc(accent)}">
+      <div class="card-top">
+        <div class="rank"><b>#${String(i+1).padStart(2,'0')}</b><span>RANK</span></div>
+        <div class="score-badge"><b>${fmtScore(g.score)}</b><small>/10</small><span>${g.votersN} 人评分</span><span>${g.copies} 份榜单收录</span></div>
+        <div class="cover" data-agg="${i}" title="查看与逐曲打分">${coverHTML(art)}</div>
+      </div>
+      <div class="card-body">
+        <div class="meta"><span class="genre">${esc(g.genre)}</span><span class="dot"></span><span>${esc(g.year||'—')}</span></div>
+        <h2 class="album-title" data-agg="${i}">${esc(g.title)}</h2>
+        <div class="artist">${esc(g.artist)}</div>
+        <div class="agg-charters">${g.charters.slice(0,6).map(n=>`<span>${esc(n)}</span>`).join('')}${g.charters.length>6?`<span>+${g.charters.length-6}</span>`:''}</div>
+        <div class="agg-stats"><span>♥ 点赞 <b>${g.likesN}</b></span><span>留言 <b>${g.commentsN}</b></span><span>均分 <b>${fmtScore(g.score)}</b></span></div>
+        <div class="rate-block">
+          <button class="detail-btn" data-agg="${i}" style="width:100%">查看并逐曲打分 ↗</button>
+        </div>
+      </div>
+    </article>`;
   }).join('');
 }
 function cleanLocalScores(scores){
@@ -2617,6 +3196,14 @@ document.getElementById('viewTabs').addEventListener('click', e=>{
   const b = e.target.closest('.view-tab');
   if(b) switchView(b.dataset.view);
 });
+document.getElementById('cModeTabs').addEventListener('click', e=>{
+  const b = e.target.closest('[data-cmode]');
+  if(!b) return;
+  cMode = b.dataset.cmode;
+  cOwner = null;
+  syncUserParam('');
+  renderCommunity();
+});
 document.getElementById('pubBtn').addEventListener('click', publishMyChart);
 document.getElementById('pubUnlistBtn').addEventListener('click', unlistMyChart);
 document.getElementById('cRefreshBtn').addEventListener('click', ()=>loadCommunity());
@@ -2711,6 +3298,12 @@ document.addEventListener('click', e=>{
   }
   const co = e.target.closest('[data-copen]');
   if(co) openCommunityAlbum(cOwner ? cOwner.id : cModalState.ownerId, co.dataset.copen);
+  const aggEl = e.target.closest('[data-agg]');
+  if(aggEl){
+    const g = aggList[Number(aggEl.dataset.agg)];
+    if(g && g.owners.length) openCommunityAlbum(g.owners[0].userId, g.owners[0].albumId);
+    return;
+  }
 });
 document.addEventListener('input', e=>{
   if(e.target.dataset && e.target.dataset.pfRange && e.target.closest('#cModal')){
