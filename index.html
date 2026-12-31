@@ -162,11 +162,14 @@ var _hmt = _hmt || [];
   /* Cards */
   .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-bottom:40px}
   .card{
+    --accent:#8fd1dd;
     position:relative;border-radius:var(--radius);border:1px solid var(--line);
     background:var(--card);backdrop-filter:blur(16px);overflow:hidden;
     box-shadow:var(--shadow);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s,box-shadow .28s;
     display:flex;flex-direction:column;
   }
+  /* 所有卡片统一使用确认过的色系：前三名暖肤琥珀，其余雾蓝 */
+  .card:nth-child(-n+3){--accent:#d9a679}
   .card::before{content:"";position:absolute;inset:0 0 auto;height:2px;
     background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55;transition:opacity .28s}
   .card:hover{transform:translateY(-6px);border-color:var(--line-strong);
@@ -903,7 +906,7 @@ var _hmt = _hmt || [];
         </div>
         <div class="field full" id="coverUrlField" hidden><label>封面图片 URL</label><input name="coverUrl" type="url" placeholder="https://..."></div>
         <div class="field full" id="coverUploadField" hidden><label>选择本地图片</label><input name="coverFile" type="file" accept="image/*"></div>
-        <div class="field full"><label>主题色（卡片霓虹强调色）</label><input name="accent" type="color" value="#8fd1dd"></div>
+        <div class="field full"><label>主题色（打分弹层强调色 · 卡片统一使用站点配色）</label><input name="accent" type="color" value="#8fd1dd"></div>
         <div class="field full"><label>封面预览</label><div class="cover-preview" id="coverPreview">填写专辑名即可预览抽象封面</div></div>
       </div>
       <div class="form-foot">
@@ -1380,10 +1383,9 @@ function render(){
   }
   grid.innerHTML = list.map(a=>{
     const score = scoreOf(a), rank = globalRank(a.id);
-    const accent = a.accent || '#8fd1dd';
     const done = ratedCount(a), total = totalTracks(a), vc = voterCount(a);
     const pct = Math.round(done/total*100);
-    return `<article class="card ${score!=null?'rated':''}" style="--accent:${esc(accent)}">
+    return `<article class="card ${score!=null?'rated':''}">
       <div class="card-top">
         <div class="rank"><b>${rank==null?'—':'#'+String(rank).padStart(2,'0')}</b><span>RANK</span></div>
         <div class="score-badge"><b>${fmtScore(score)}</b><small>/10</small><span>${vc} 人评分</span><span>${score==null?'待逐曲打分':done+'/'+total+' 首 · '+tierOf(score)}</span></div>
@@ -2266,6 +2268,45 @@ function closeShareModal(){
   if(el) el.hidden = true;
   document.body.style.overflow = '';
 }
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function makeGrainPattern(ctx){
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const g = c.getContext('2d');
+  const id = g.createImageData(160, 160);
+  const rand = mulberry32(97531);
+  for(let i = 0; i < id.data.length; i += 4){
+    const v = (rand() * 255) | 0;
+    id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v;
+    id.data[i + 3] = (rand() * 30) | 0;
+  }
+  g.putImageData(id, 0, 0);
+  return ctx.createPattern(c, 'repeat');
+}
+function drawSparkle(ctx, x, y, r, color, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.8;
+  ctx.lineCap = 'round';
+  ctx.shadowColor = color; ctx.shadowBlur = r * 2.4;
+  ctx.beginPath();
+  ctx.moveTo(x - r, y); ctx.lineTo(x + r, y);
+  ctx.moveTo(x, y - r * 0.9); ctx.lineTo(x, y + r * 0.9);
+  ctx.stroke();
+  ctx.globalAlpha = alpha * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(x - r * 0.55, y - r * 0.55); ctx.lineTo(x + r * 0.55, y + r * 0.55);
+  ctx.moveTo(x + r * 0.55, y - r * 0.55); ctx.lineTo(x - r * 0.55, y + r * 0.55);
+  ctx.stroke();
+  ctx.restore();
+}
 async function showShareImage(meta){
   ensureShareModal();
   const modal = document.getElementById('shareModal');
@@ -2279,101 +2320,345 @@ async function showShareImage(meta){
   dl.disabled = true;
   const rows = (meta.rows || []).slice(0, 10);
   const imgs = await Promise.all(rows.map(r=>loadCanvasImg(r.cover)));
-  const W = 1080, pad = 72;
-  const headH = 330, rowH = 174, footH = 104;
-  const H = headH + Math.max(1, rows.length) * rowH + footH + 20;
+  const W = 1080, pad = 66;
+  const headH = 356, rowH = 182, footH = 118;
+  const H = headH + Math.max(1, rows.length) * rowH + footH;
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+  const rand = mulberry32(20261231);
+  const C = {
+    bg:'#0a1211', cyan:'#8fd1dd', soft:'#a5c6cc', amber:'#d9a679',
+    sand:'#aa937e', hi:'#e9f9fa', teal:'#2b4e55'
+  };
+
+  // 1. 深青黑底 + 对角渐变
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, '#0c1310'); bg.addColorStop(.5, '#122325'); bg.addColorStop(1, '#0c1310');
+  bg.addColorStop(0, '#080f0e'); bg.addColorStop(.46, '#102123'); bg.addColorStop(1, '#080e0d');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W*0.86, H*0.06, 10, W*0.86, H*0.06, W*0.8);
-  glow.addColorStop(0, 'rgba(143,209,221,.24)'); glow.addColorStop(1, 'rgba(143,209,221,0)');
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-  const glow2 = ctx.createRadialGradient(W*0.08, H*0.92, 10, W*0.08, H*0.92, W*0.75);
-  glow2.addColorStop(0, 'rgba(217,166,121,.18)'); glow2.addColorStop(1, 'rgba(217,166,121,0)');
-  ctx.fillStyle = glow2; ctx.fillRect(0, 0, W, H);
-  ctx.textBaseline = 'alphabetic';
-  // 顶部标题区
-  ctx.fillStyle = '#8fd1dd'; ctx.font = `800 26px ${SHARE_FONT}`;
-  ctx.fillText('ANNUAL RATING · 2026 · ELECTRONIC ALBUMS', pad, pad + 12);
-  const heading = meta.heading || '2026 年度电子专辑 Top 10';
-  fitFont(ctx, heading, W - pad * 2 - 250, 74, 900, 34);
-  ctx.fillStyle = '#e9f9fa';
-  ctx.fillText(heading, pad, pad + 100);
-  ctx.font = `700 30px ${SHARE_FONT}`;
-  ctx.fillStyle = '#a5c6cc';
-  ctx.fillText(clipText(ctx, meta.sub || '', W - pad * 2 - 230), pad, pad + 152);
-  if(meta.avg != null){
-    ctx.textAlign = 'right';
-    ctx.fillStyle = '#8fd1dd'; ctx.font = `900 70px ${SHARE_FONT}`;
-    ctx.fillText(fmtScore(meta.avg), W - pad, pad + 104);
-    ctx.fillStyle = '#a5c6cc'; ctx.font = `700 24px ${SHARE_FONT}`;
-    ctx.fillText('均分 / 10', W - pad, pad + 144);
-    ctx.textAlign = 'left';
+
+  // 2. 极光光团（叠加发光）
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const glowBlob = (cx, cy, r, c0, c1)=>{
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    g.addColorStop(0, c0); g.addColorStop(.55, c1); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  };
+  glowBlob(W * 0.86, H * 0.03, W * 0.60, 'rgba(58,140,160,.38)', 'rgba(43,78,85,.14)');
+  glowBlob(W * 0.04, H * 0.30, W * 0.48, 'rgba(43,78,85,.40)', 'rgba(20,40,48,.12)');
+  glowBlob(W * 0.95, H * 0.62, W * 0.52, 'rgba(217,166,121,.20)', 'rgba(120,86,55,.08)');
+  glowBlob(W * 0.12, H * 0.97, W * 0.52, 'rgba(143,209,221,.18)', 'rgba(40,80,90,.08)');
+  ctx.restore();
+
+  // 3. 细网格
+  ctx.save();
+  ctx.strokeStyle = 'rgba(165,198,204,.05)'; ctx.lineWidth = 1;
+  for(let x = 0; x <= W; x += 54){ ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for(let y = 0; y <= H; y += 54){ ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  ctx.restore();
+
+  // 4. 斜向光束
+  ctx.save();
+  ctx.translate(W * 0.52, H * 0.10); ctx.rotate(-28 * Math.PI / 180);
+  for(let i = 0; i < 4; i++){
+    const bw = 42 + i * 28;
+    const g = ctx.createLinearGradient(0, -H, 0, H);
+    const col = i % 2 ? '217,166,121' : '143,209,221';
+    g.addColorStop(0, `rgba(${col},0)`);
+    g.addColorStop(.5, `rgba(${col},${0.055 - i * 0.009})`);
+    g.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = g; ctx.fillRect(i * 72 - 120, -H, bw, H * 2);
   }
-  ctx.strokeStyle = 'rgba(165,198,204,.18)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(pad, headH - 34); ctx.lineTo(W - pad, headH - 34); ctx.stroke();
-  // 专辑行
+  ctx.restore();
+
+  // 5. 右上装饰圆环
+  ctx.save();
+  [[W - 76, 20, 244, .18], [W - 76, 20, 320, .10], [W - 76, 20, 398, .06]].forEach(([cx, cy, r, a], i)=>{
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(143,209,221,${a})`; ctx.lineWidth = i === 0 ? 2 : 1; ctx.stroke();
+  });
+  ctx.beginPath(); ctx.arc(W - 76, 20, 282, Math.PI * 0.18, Math.PI * 0.96);
+  ctx.setLineDash([2, 14]); ctx.strokeStyle = 'rgba(217,166,121,.48)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // 6. 浮动微粒与星芒
+  ctx.save();
+  for(let i = 0; i < 46; i++){
+    const x = rand() * W, y = rand() * H, r = 1 + rand() * 2.2;
+    ctx.globalAlpha = .16 + rand() * .46;
+    ctx.fillStyle = rand() > .68 ? C.amber : C.soft;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  [[W * 0.90, H * 0.14, 10, C.cyan], [W * 0.17, H * 0.31, 6, C.amber], [W * 0.86, H * 0.53, 6, C.cyan],
+   [W * 0.10, H * 0.73, 8, C.amber], [W * 0.93, H * 0.86, 7, C.cyan], [W * 0.48, H * 0.052, 6, C.amber]]
+    .forEach(([x, y, r, c])=>drawSparkle(ctx, x, y, r, c, .72));
+  ctx.restore();
+
+  ctx.textBaseline = 'alphabetic';
+
+  // 7. 顶部标题区
+  // 眉标前的小横线
+  const eg = ctx.createLinearGradient(pad, 0, pad + 34, 0);
+  eg.addColorStop(0, C.cyan); eg.addColorStop(1, 'rgba(143,209,221,0)');
+  ctx.strokeStyle = eg; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pad, pad + 3); ctx.lineTo(pad + 34, pad + 3); ctx.stroke();
+  ctx.save();
+  ctx.fillStyle = C.cyan; ctx.font = `800 21px ${SHARE_FONT}`;
+  ctx.shadowColor = 'rgba(143,209,221,.75)'; ctx.shadowBlur = 14;
+  ctx.fillText('ANNUAL RATING · 2026 · ELECTRONIC ALBUMS', pad + 46, pad + 10);
+  ctx.restore();
+
+  const heading = meta.heading || '2026 年度电子专辑 Top 10';
+  const titleMaxW = W - pad * 2 - 232;
+  fitFont(ctx, heading, titleMaxW, 72, 900, 34);
+  ctx.save();
+  const tw = Math.min(ctx.measureText(heading).width, titleMaxW);
+  const tg = ctx.createLinearGradient(pad, 0, pad + tw, 0);
+  tg.addColorStop(0, '#f7fefe'); tg.addColorStop(.42, '#d2eff4');
+  tg.addColorStop(.78, C.cyan); tg.addColorStop(1, C.amber);
+  ctx.fillStyle = tg;
+  ctx.shadowColor = 'rgba(143,209,221,.42)'; ctx.shadowBlur = 26;
+  ctx.fillText(clipText(ctx, heading, titleMaxW), pad, pad + 98);
+  ctx.restore();
+
+  ctx.font = `700 27px ${SHARE_FONT}`;
+  ctx.fillStyle = C.soft;
+  ctx.fillText(clipText(ctx, meta.sub || '', titleMaxW + 12), pad, pad + 150);
+
+  // 8. 右侧均分环形仪表
+  const gx = W - pad - 84, gy = pad + 82, gr = 60;
+  const halo = ctx.createRadialGradient(gx, gy, gr * .4, gx, gy, gr * 2);
+  halo.addColorStop(0, 'rgba(143,209,221,.22)'); halo.addColorStop(1, 'rgba(143,209,221,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(gx, gy, gr * 2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(gx, gy, gr + 16, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(9,19,20,.55)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(165,198,204,.22)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(165,198,204,.15)'; ctx.lineWidth = 10; ctx.stroke();
+  if(meta.avg != null){
+    const pct = Math.max(0, Math.min(1, meta.avg / 10));
+    if(pct > 0){
+      const start = -Math.PI / 2, end = start + Math.PI * 2 * pct;
+      const ag = ctx.createLinearGradient(gx - gr, gy - gr, gx + gr, gy + gr);
+      ag.addColorStop(0, C.cyan); ag.addColorStop(1, C.amber);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(gx, gy, gr, start, end);
+      ctx.strokeStyle = ag; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(143,209,221,.85)'; ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.restore();
+      const ex = gx + Math.cos(end) * gr, ey = gy + Math.sin(end) * gr;
+      ctx.beginPath(); ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = C.amber; ctx.shadowBlur = 16; ctx.fill(); ctx.shadowBlur = 0;
+    }
+  }
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.hi; ctx.font = `900 46px ${SHARE_FONT}`;
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 8;
+  ctx.fillText(meta.avg == null ? '—' : fmtScore(meta.avg), gx, gy + 14);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = C.soft; ctx.font = `700 15px ${SHARE_FONT}`;
+  ctx.fillText('均分 / 10', gx, gy + 40);
+  ctx.textAlign = 'left';
+
+  // 9. 渐变分隔线 + 中心菱形
+  const divY = headH - 28;
+  const dg = ctx.createLinearGradient(pad, 0, W - pad, 0);
+  dg.addColorStop(0, 'rgba(165,198,204,0)'); dg.addColorStop(.18, 'rgba(165,198,204,.35)');
+  dg.addColorStop(.5, 'rgba(233,249,250,.6)'); dg.addColorStop(.82, 'rgba(217,166,121,.4)');
+  dg.addColorStop(1, 'rgba(165,198,204,0)');
+  ctx.strokeStyle = dg; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pad, divY); ctx.lineTo(W - pad, divY); ctx.stroke();
+  ctx.save(); ctx.translate(W / 2, divY); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = C.hi; ctx.shadowColor = C.cyan; ctx.shadowBlur = 14;
+  ctx.fillRect(-5, -5, 10, 10);
+  ctx.restore();
+
+  // 10. 专辑行（玻璃卡片 + 封面反光 + 分数进度条）
+  const rowPal = i => i < 3
+    ? { accent: C.amber, glow: '217,166,121' }
+    : { accent: C.cyan, glow: '143,209,221' };
+
   rows.forEach((r, i)=>{
-    const y = headH + i * rowH;
-    const x = 48, w = W - 96, h = 150;
-    const accent = r.accent || '#8fd1dd';
-    canvasRoundRect(ctx, x, y, w, h, 24);
-    ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(165,198,204,.14)'; ctx.lineWidth = 2; ctx.stroke();
-    canvasRoundRect(ctx, x, y + 30, 6, h - 60, 3);
-    ctx.fillStyle = accent; ctx.fill();
-    ctx.fillStyle = accent; ctx.font = `900 40px ${SHARE_FONT}`;
-    ctx.fillText('#' + String(i + 1).padStart(2, '0'), x + 26, y + 78);
-    ctx.fillStyle = 'rgba(165,198,204,.55)'; ctx.font = `700 16px ${SHARE_FONT}`;
-    ctx.fillText('RANK', x + 30, y + 104);
-    const cx = x + 150, cy = y + 15, cs = 120;
+    const y = headH + i * rowH + 2;
+    const x = 48, w = W - 96, h = 154;
+    const p = rowPal(i), accent = p.accent;
+
+    // 卡片外发光
+    ctx.save();
+    const gl = ctx.createRadialGradient(x + 140, y + h / 2, 10, x + 140, y + h / 2, w * .72);
+    gl.addColorStop(0, `rgba(${p.glow},.13)`); gl.addColorStop(1, `rgba(${p.glow},0)`);
+    ctx.fillStyle = gl; ctx.fillRect(x - 40, y - 20, w + 80, h + 40);
+    ctx.restore();
+
+    // 卡片底：玻璃渐变 + 投影
+    canvasRoundRect(ctx, x, y, w, h, 26);
+    const cg = ctx.createLinearGradient(x, y, x + w, y + h);
+    cg.addColorStop(0, `rgba(${p.glow},.16)`);
+    cg.addColorStop(.28, 'rgba(20,38,42,.78)');
+    cg.addColorStop(.72, 'rgba(12,23,25,.74)');
+    cg.addColorStop(1, `rgba(${p.glow},.07)`);
+    ctx.fillStyle = cg;
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10;
+    ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // 渐变描边
+    canvasRoundRect(ctx, x, y, w, h, 26);
+    const bgd = ctx.createLinearGradient(x, y, x + w, y + h);
+    bgd.addColorStop(0, `rgba(${p.glow},.55)`);
+    bgd.addColorStop(.35, 'rgba(233,249,250,.16)');
+    bgd.addColorStop(.7, 'rgba(165,198,204,.10)');
+    bgd.addColorStop(1, 'rgba(217,166,121,.28)');
+    ctx.strokeStyle = bgd; ctx.lineWidth = 2; ctx.stroke();
+
+    // 顶部高光线
+    const hl = ctx.createLinearGradient(x + 40, 0, x + w - 40, 0);
+    hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(.5, 'rgba(255,255,255,.34)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = hl; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x + 40, y + 1.5); ctx.lineTo(x + w - 40, y + 1.5); ctx.stroke();
+
+    // 卡片斜向扫光
+    ctx.save();
+    canvasRoundRect(ctx, x, y, w, h, 26); ctx.clip();
+    const sweep = ctx.createLinearGradient(x, y, x + w * .5, y + h);
+    sweep.addColorStop(0, 'rgba(255,255,255,.075)'); sweep.addColorStop(.24, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sweep; ctx.fillRect(x, y, w, h);
+    ctx.restore();
+
+    // 左侧发光条
+    canvasRoundRect(ctx, x, y + 32, 6, h - 64, 3);
+    ctx.fillStyle = accent;
+    ctx.shadowColor = accent; ctx.shadowBlur = 18;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // 名次
+    const rg = ctx.createLinearGradient(0, y + 36, 0, y + 108);
+    rg.addColorStop(0, C.hi); rg.addColorStop(.55, accent); rg.addColorStop(1, accent);
+    ctx.fillStyle = rg; ctx.font = `900 42px ${SHARE_FONT}`;
+    ctx.fillText('#' + String(i + 1).padStart(2, '0'), x + 24, y + 80);
+    ctx.fillStyle = 'rgba(165,198,204,.55)'; ctx.font = `800 14px ${SHARE_FONT}`;
+    ctx.fillText('R A N K', x + 28, y + 106);
+
+    // 封面
+    const cx = x + 148, cy = y + 17, cs = 120;
     const img = imgs[i];
     ctx.save();
-    canvasRoundRect(ctx, cx, cy, cs, cs, 16); ctx.clip();
+    ctx.shadowColor = `rgba(${p.glow},.5)`; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    canvasRoundRect(ctx, cx, cy, cs, cs, 18);
+    ctx.fillStyle = '#0d1411'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    canvasRoundRect(ctx, cx, cy, cs, cs, 18); ctx.clip();
     if(img && img.width){
       const s = Math.max(cs / img.width, cs / img.height);
       const dw = img.width * s, dh = img.height * s;
       ctx.drawImage(img, cx + (cs - dw) / 2, cy + (cs - dh) / 2, dw, dh);
     }else{
-      ctx.fillStyle = accent; ctx.globalAlpha = .35; ctx.fillRect(cx, cy, cs, cs); ctx.globalAlpha = 1;
+      const eg2 = ctx.createLinearGradient(cx, cy, cx + cs, cy + cs);
+      eg2.addColorStop(0, C.teal); eg2.addColorStop(1, C.amber);
+      ctx.fillStyle = eg2; ctx.fillRect(cx, cy, cs, cs);
     }
+    // 玻璃反光斜带
+    const shine = ctx.createLinearGradient(cx, cy, cx + cs * .8, cy + cs * .55);
+    shine.addColorStop(0, 'rgba(255,255,255,.30)');
+    shine.addColorStop(.34, 'rgba(255,255,255,.06)');
+    shine.addColorStop(.36, 'rgba(255,255,255,0)');
+    ctx.fillStyle = shine; ctx.fillRect(cx, cy, cs, cs);
+    // 底部压暗
+    const bt = ctx.createLinearGradient(0, cy + cs * .62, 0, cy + cs);
+    bt.addColorStop(0, 'rgba(8,15,14,0)'); bt.addColorStop(1, 'rgba(8,15,14,.42)');
+    ctx.fillStyle = bt; ctx.fillRect(cx, cy + cs * .6, cs, cs * .42);
     ctx.restore();
-    canvasRoundRect(ctx, cx, cy, cs, cs, 16);
-    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.stroke();
-    const tx = cx + cs + 28, scoreW = 200;
-    const maxTW = W - 60 - scoreW - tx;
-    ctx.fillStyle = '#e9f9fa';
-    fitFont(ctx, r.title || '', maxTW, 36, 800, 18);
-    ctx.fillText(clipText(ctx, r.title || '', maxTW), tx, y + 68);
-    ctx.fillStyle = '#a5c6cc'; ctx.font = `600 24px ${SHARE_FONT}`;
-    ctx.fillText(clipText(ctx, [r.artist, r.year].filter(Boolean).join(' · '), maxTW), tx, y + 108);
+    canvasRoundRect(ctx, cx, cy, cs, cs, 18);
+    ctx.strokeStyle = 'rgba(233,249,250,.34)'; ctx.lineWidth = 2; ctx.stroke();
+
+    // 标题 / 歌手
+    const tx = cx + cs + 26, scoreW = 214;
+    const maxTW = W - 62 - scoreW - tx;
+    ctx.fillStyle = C.hi;
+    fitFont(ctx, r.title || '', maxTW, 35, 800, 18);
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
+    ctx.fillText(clipText(ctx, r.title || '', maxTW), tx, y + 64);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = C.soft; ctx.font = `600 23px ${SHARE_FONT}`;
+    ctx.fillText(clipText(ctx, [r.artist, r.year].filter(Boolean).join(' · '), maxTW), tx, y + 102);
+
+    // 分数进度条
+    const bx = tx, by = y + 122, bw = maxTW, bh = 6;
+    canvasRoundRect(ctx, bx, by, bw, bh, 3);
+    ctx.fillStyle = 'rgba(165,198,204,.16)'; ctx.fill();
+    if(r.score != null){
+      const sw = Math.max(bh, bw * Math.max(0, Math.min(1, r.score / 10)));
+      canvasRoundRect(ctx, bx, by, sw, bh, 3);
+      const sg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      sg.addColorStop(0, C.cyan); sg.addColorStop(1, C.amber);
+      ctx.fillStyle = sg; ctx.shadowColor = `rgba(${p.glow},.7)`; ctx.shadowBlur = 10; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(bx + sw, by + bh / 2, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.shadowColor = C.amber; ctx.shadowBlur = 10; ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // 右侧分数与段位
+    const rx = W - 60;
     ctx.textAlign = 'right';
     if(r.score != null){
-      ctx.fillStyle = accent; ctx.font = `900 52px ${SHARE_FONT}`;
-      ctx.fillText(fmtScore(r.score), W - 76, y + 76);
-      ctx.fillStyle = 'rgba(165,198,204,.7)'; ctx.font = `700 20px ${SHARE_FONT}`;
-      ctx.fillText(tierOf(r.score), W - 76, y + 108);
+      const sg2 = ctx.createLinearGradient(0, y + 42, 0, y + 92);
+      sg2.addColorStop(0, C.hi); sg2.addColorStop(.5, accent); sg2.addColorStop(1, accent);
+      ctx.fillStyle = sg2; ctx.font = `900 52px ${SHARE_FONT}`;
+      ctx.shadowColor = `rgba(${p.glow},.65)`; ctx.shadowBlur = 20;
+      ctx.fillText(fmtScore(r.score), rx, y + 86);
+      ctx.shadowBlur = 0;
+      const tier = tierOf(r.score);
+      ctx.font = `700 15px ${SHARE_FONT}`;
+      const pillW = Math.min(204, Math.max(84, ctx.measureText(tier).width + 26));
+      const px = rx - pillW, py = y + 105, ph = 30;
+      canvasRoundRect(ctx, px, py, pillW, ph, 15);
+      ctx.fillStyle = `rgba(${p.glow},.16)`; ctx.fill();
+      ctx.strokeStyle = `rgba(${p.glow},.45)`; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = C.hi;
+      ctx.fillText(clipText(ctx, tier, pillW - 22), rx - 12, py + 21);
     }else{
-      ctx.fillStyle = 'rgba(165,198,204,.5)'; ctx.font = `800 34px ${SHARE_FONT}`;
-      ctx.fillText('—', W - 76, y + 80);
-      ctx.font = `700 18px ${SHARE_FONT}`;
-      ctx.fillText('待评分', W - 76, y + 108);
+      ctx.fillStyle = 'rgba(165,198,204,.55)'; ctx.font = `800 34px ${SHARE_FONT}`;
+      ctx.fillText('—', rx, y + 82);
+      const pillW = 88, px = rx - pillW, py = y + 105, ph = 30;
+      canvasRoundRect(ctx, px, py, pillW, ph, 15);
+      ctx.fillStyle = 'rgba(165,198,204,.08)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(165,198,204,.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(165,198,204,.75)'; ctx.font = `700 15px ${SHARE_FONT}`;
+      ctx.fillText('待评分', rx - 14, py + 21);
     }
     ctx.textAlign = 'left';
   });
+
   if(!rows.length){
     ctx.fillStyle = '#a5c6cc'; ctx.font = `600 32px ${SHARE_FONT}`;
     ctx.fillText('榜单还没有专辑', pad, headH + 60);
   }
-  // 页脚
-  ctx.fillStyle = 'rgba(165,198,204,.55)'; ctx.font = `600 22px ${SHARE_FONT}`;
-  ctx.fillText('评分标准 Pitchfork 0.0–10.0 · 总分 = 曲目均分', pad, H - 52);
-  ctx.textAlign = 'right';
-  ctx.fillText(meta.footer || 'groupies7.github.io/electronic-top10', W - pad, H - 52);
+
+  // 11. 页脚
+  const fy = H - 64;
+  ctx.fillStyle = 'rgba(165,198,204,.62)'; ctx.font = `600 21px ${SHARE_FONT}`;
+  ctx.fillText('评分标准 Pitchfork 0.0–10.0 · 总分 = 曲目均分', pad, fy);
+  ctx.textAlign = 'right'; ctx.fillStyle = C.soft;
+  ctx.fillText(meta.footer || 'groupies7.github.io/electronic-top10', W - pad, fy);
   ctx.textAlign = 'left';
+
+  // 12. 胶片颗粒 + 暗角
+  const grain = makeGrainPattern(ctx);
+  if(grain){
+    ctx.save(); ctx.globalAlpha = .55; ctx.fillStyle = grain; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  const vg = ctx.createRadialGradient(W / 2, H * .42, Math.min(W, H) * .34, W / 2, H * .5, Math.max(W, H) * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,8,8,.52)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
   let blob = null;
   try{ blob = await new Promise(res => canvas.toBlob(res, 'image/png')); }catch(e){}
   if(!blob){ hint.textContent = '生成失败（封面图跨域受限），请重试'; return; }
@@ -2867,14 +3152,14 @@ function renderCommunity(){
       return (sy==null?-1:sy) - (sx==null?-1:sx);
     });
     cGrid.innerHTML = list.map((a,i)=>{
-      const st = communityAlbumStat(cOwner,a), accent = a.accent || '#8fd1dd';
+      const st = communityAlbumStat(cOwner,a);
       const mine = cOwner.publicRatings && cOwner.publicRatings[a.id] && cOwner.publicRatings[a.id][voterId()];
       const myCnt = mine ? Object.keys(cleanLocalScores(mine.scores)).length : 0;
       const aLikes = (cOwner.albumLikes && cOwner.albumLikes[a.id]) || {};
       const aLikeN = Object.keys(aLikes).length;
       const aLikeLiked = !!aLikes[voterId()];
       const aCmtN = ((cOwner.albumComments && cOwner.albumComments[a.id]) || []).length;
-      return `<article class="card" style="--accent:${esc(accent)}">
+      return `<article class="card">
         <div class="card-top">
           <div class="rank"><b>#${String(i+1).padStart(2,'0')}</b><span>RANK</span></div>
           <div class="score-badge"><b>${fmtScore(st.score)}</b><small>/10</small><span>${st.voters} 人评分</span><span>${st.scoredTracks} 首评分 · ${tierOf(st.score)}</span></div>
@@ -3004,7 +3289,7 @@ function renderAggregateAlbums(){
   box.innerHTML = aggList.map((g,i)=>{
     const accent = g.accent || '#8fd1dd';
     const art = { id: g.key, title: g.title, artist: g.artist, cover: g.cover, accent, artType: g.artType };
-    return `<article class="card ${g.score!=null?'rated':''}" style="--accent:${esc(accent)}">
+    return `<article class="card ${g.score!=null?'rated':''}">
       <div class="card-top">
         <div class="rank"><b>#${String(i+1).padStart(2,'0')}</b><span>RANK</span></div>
         <div class="score-badge"><b>${fmtScore(g.score)}</b><small>/10</small><span>${g.votersN} 人评分</span><span>${g.copies} 份榜单收录</span></div>
