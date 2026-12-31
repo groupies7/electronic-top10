@@ -251,17 +251,17 @@ var _hmt = _hmt || [];
   .pf-row input[type=range].pf-range{
     -webkit-appearance:none;appearance:none;flex:none;width:clamp(76px,13vw,128px);height:6px;padding:0;
     border:0;border-radius:999px;outline:none;cursor:pointer;box-shadow:none;
-    background:linear-gradient(90deg,var(--accent) var(--p,0%),rgba(165,198,204,.42) var(--p,0%));
+    background:linear-gradient(90deg,var(--accent,#8fd1dd) var(--p,0%),rgba(165,198,204,.42) var(--p,0%));
   }
   .pf-row input[type=range].pf-range:focus{box-shadow:none}
   .pf-row input[type=range].pf-range::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
-    background:var(--accent);border:2px solid #0d1411;box-shadow:0 0 0 2px rgba(143,209,221,.22);cursor:pointer;
+    background:var(--accent,#8fd1dd);border:2px solid #0d1411;box-shadow:0 0 0 2px rgba(143,209,221,.22);cursor:pointer;
   }
   .pf-row input[type=range].pf-range::-moz-range-thumb{
-    width:11px;height:11px;border-radius:50%;background:var(--accent);border:2px solid #0d1411;cursor:pointer;
+    width:11px;height:11px;border-radius:50%;background:var(--accent,#8fd1dd);border:2px solid #0d1411;cursor:pointer;
   }
-  .pf-row input[type=range].pf-range::-moz-range-track{height:4px;border-radius:999px;background:rgba(165,198,204,.22)}
+  .pf-row input[type=range].pf-range::-moz-range-track{height:4px;border-radius:999px;background:rgba(165,198,204,.42)}
   .pf-row:not(.scored) input[type=range].pf-range{opacity:.8}
   .pf-step{
     width:24px;height:26px;flex:none;display:grid;place-items:center;padding:0;border-radius:7px;
@@ -1418,6 +1418,7 @@ function openModal(id){
   const rank = globalRank(id);
   const modal = document.getElementById('modal');
   document.getElementById('modalBox').className = 'modal-box rate-box';
+  document.getElementById('modalBox').style.setProperty('--accent', accent);
   document.getElementById('modalArt').innerHTML =
     `<div class="cover">${coverHTML(a)}</div>
      <div>
@@ -2478,6 +2479,8 @@ function openCommunityAlbum(ownerId, albumId){
   cModalState = {ownerId, albumId};
   cReply.album = null;
   applyRateCover(document.getElementById('cModal'), a);
+  const cbox = document.querySelector('#cModal .modal-box');
+  if(cbox) cbox.style.setProperty('--accent', a.accent || '#8fd1dd');
   const accent = a.accent || '#8fd1dd';
   const tracks = (a.tracks && a.tracks.length) ? a.tracks : ['整张专辑（未拆分曲目）'];
   const pub = (owner.publicRatings && owner.publicRatings[albumId]) || {};
